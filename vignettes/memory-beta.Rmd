@@ -17,17 +17,17 @@ library(rtrek)
 
 The `rtrek` package includes some Star Trek datasets, but much more data is available outside the package. You can access other Star Trek data through various APIs.
 
-Technically, there is only one formal API: the Star Trek API (STAPI). `rtrek` has functions to assist with making calls to this API in order to access specific data. See the STAPI [vignette](https://leonawicz.github.io/rtrek/articles/stapi.html) for details. 
+For details on using the Star Trek API (STAPI), see the STAPI [vignette](https://leonawicz.github.io/rtrek/articles/stapi.html).
 
-The focus of this vignette is on accessing data from Memory Beta. `rtrek` interfaces with and extracts information from the [Memory Alpha](https://memory-alpha.fandom.com/wiki/Portal:Main) and [Memory Beta](https://memory-beta.fandom.com/wiki/Main_Page) websites. Neither of these sites actually expose an API, but functions in `rtrek` with querying these websites in an API-like manner. For working with Memory Alpha content, see the respective [vignette](https://leonawicz.github.io/rtrek/articles/memory-alpha.html).
+The focus of this vignette is on accessing data from Memory Beta. `rtrek` uses the MediaWiki API to retrieve content from Memory Alpha and Memory Beta. Some functions parse rendered HTML returned by the API. For working with Memory Alpha content, see the respective [vignette](https://leonawicz.github.io/rtrek/articles/memory-alpha.html).
 
 ## The rtrek Memory Beta API
 
-Memory Beta is a website that hosts information on all things relating to officially licensed Star Trek productions, for example novels, comics, etc. These are official, but this is not the same and canon. For a canon-only focus, see Memory Alpha.
+Memory Beta is a website that hosts information on all things relating to officially licensed Star Trek productions, for example novels, comics, etc. These are official, but this is not the same as canon. For a canon-only focus, see Memory Alpha.
 
 When talking about using `rtrek` to access data from Memory Beta, the term data is used loosely. It would be just as accurate to say information, content or text. While the site contains a vast amount of information, it is not structured in tidy tables like a data scientist would love to conveniently encounter. Memory Beta is a wiki and can be thought of as similar to an encyclopedia. The bulk of its pages consist of articles. While some of these may have interesting html tables contained within, the site largely offers textual data.
 
-Since Memory Beta does not offer an API, the API-like interfacing provided by `rtrek` is just a collection of wrappers around web page scraping. In terms of what the relevant functions bring back from Memory Beta, there are real limitations on the level of generality and quality of formatting that can be achieved across such a massive and diverse collection of articles.
+The API provides access to wiki content, but it does not make article structure uniform. There are real limitations on the level of generality and quality of formatting that can be achieved across such a massive and diverse collection of articles.
 
 ## Memory Beta portals
 
@@ -43,9 +43,9 @@ In this special case where `endpoint = "portals"`, this table is returned from t
 
 ### Contrast with Memory Alpha
 
-In contrast to the results of `memory_alpha("portals")`, notice that each `url` entry begins with `Category:` rather than `Portal`. The Memory Beta website does not explicitly offer "portals" like the Memory Alpha site. For consistency from the perspective of `rtrek`, several top-level categories at Memory Beta are treated as portals. The `timeline` portal is a special case. It is a shorthand for the `timeline` subcategory at `culture/history/timeline`.
+In contrast to the results of `memory_alpha("portals")`, notice that each `url` entry begins with `Category:` rather than `Portal:`. The Memory Beta website does not explicitly offer "portals" like the Memory Alpha site. For consistency from the perspective of `rtrek`, several top-level categories at Memory Beta are treated as portals. The `timeline` portal is a special case. It is a shorthand for the `timeline` subcategory at `culture/history/timeline`.
 
-Memory Beta is structured very similarly to Memory alpha, but also more consistently. The structural differences in content returned across some portals accessed by `memory_alpha()` are not seen when obtaining data with `memory_beta()`. This can make working with Memory Beta data a smoother experience. 
+Memory Beta is structured very similarly to Memory Alpha, but also more consistently. The structural differences in content returned across some portals accessed by `memory_alpha()` are not seen when obtaining data with `memory_beta()`. This can make working with Memory Beta data a smoother experience. 
 
 ## Using a portal
 
@@ -55,9 +55,9 @@ When using a specific portal at the highest level (portal ID only), the returned
 memory_beta("characters")
 ```
 
-Again, there are `id` and `url` columns. Unlike with high-level `memory_alpha()` results, there are no `group` or `subgroup` columns. These are not applicable given the simpler structure and more consistent content structure of category and article pages at Memory Beta.
+The returned data frame contains member names and relative URLs. The first column is named after the endpoint, in this case `characters`. Unlike with high-level `memory_alpha()` results, there are no `group` or `subgroup` columns. These are not applicable given the simpler structure and more consistent content structure of category and article pages at Memory Beta.
 
-The above call does involve reaching out to Memory Beta. While the portals are stable, it is expected that content within is regularly updated. Remember that this is not a real API. Since one is not available, what is really going on behind the scenes is the use of `xml2` and `rvest` for web page harvesting.
+The above call uses the MediaWiki API to retrieve content from Memory Beta. The content within a portal can change as the wiki is updated.
 
 Some portals have terminal endpoints - in Memory Beta these are the written articles - at the top level, but typically the top level results for a portal are categories. You can always differentiate categories from articles by the URL, which will begin with `Category:` in the former case.
 
@@ -70,13 +70,13 @@ memory_beta(x)
 memory_beta(paste0(x, "/Worf"))
 ```
 
-Note the change in the structure of the final output, which is an article. This is the end of this particular road The result is still a data frame, but now has only one row, the article.
+Note the change in the structure of the final output, which is an article. This is the end of this particular road. The result is still a data frame, but now has only one row, the article.
 
 The columns include a text `title` and three nested datasets. `content` contains an `xml_nodeset` object left (mostly) unadulterated by `memory_beta()`. This contains the article's main content section, including ordered content from a default set of html tags. For more control over article content, see `mb_article()` in the next section. `metadata` contains a nested data frame of content parsed from the summary card that appears in the top right corner of articles. If this fails to parse for a given article, `NULL` is returned. `categories` returns a data frame containing categories in which the article topic falls under and their respective URLs.
 
 ## Articles
 
-If you already know the article `id`, You can obtain an article directly using `mb_article()` instead of going through an endpoint with `memory_beta()` that terminates in the same `id`. This also offers additional options to control what tags are included in the returned result and whether that result is the original `xml_nodeset` object or a character vector of only the extracted text. In either case, work is left to the user to do what they intend such as text analysis.
+If you already know the article's short URL, you can obtain it directly using `mb_article()` instead of going through a nested endpoint with `memory_beta()`. This also offers additional options to control what tags are included in the returned result and whether that result is an `xml_nodeset` object or a character vector of only the extracted text. In either case, work is left to the user to do what they intend, such as text analysis.
 
 ```{r mb_article}
 worf <- mb_article("Worf", content_format = "character", content_nodes = c("h2", "h3"))
@@ -88,7 +88,7 @@ If `browse = TRUE` the article page also launches in the browser.
 
 ## Images
 
-Full resolution source images can be downloaded and imported into R using `mb_image()` if you know the short URL. The easiest way to find URLs is by using a Memory Beta portal. In the example below, the Memory Beta images category under Klingons is selected. 
+Images can be downloaded and imported into R using `mb_image()` if you know the short URL. A Memory Beta portal is one way to find these URLs. In the example below, look in the Memory Beta images category for Worf.
 
 The same example used in the Memory Alpha vignette cannot be duplicated here. Memory Beta does not contain as many images from the television series or movies as Memory Alpha. This is because Memory Beta focuses on licensed works in general and does not need to duplicate everything that is already documented at Memory Alpha.
 
@@ -106,7 +106,7 @@ worf_kehleyr
 
 *Qapla'*! One result found.
 
-Technically, this is not the url to an image file. It is a url that redirects you to some other seemingly random article on the website that happens to include the image in it. This is not necessarily a unique instance of the image, nor is there any consistency in what portal or type of article it takes you to. `memory_beta()`, and `mb_article()` using the short form url, provide the article content associated with the "file" url. See `mb_image()` below for viewing the actual image.
+A short URL starting with `File:` identifies a wiki file page, not the downloadable image itself. `memory_beta()` and `mb_article()` return content associated with the file page. Use `mb_image()` to download and view the image.
 
 ```{r mb_image2}
 x <- memory_beta(paste0(x, "/WorfKehleyr.jpg"))
@@ -118,13 +118,13 @@ x
 x$categories
 ```
 
-The likely intent is to obtain an image file after browsing the web pages that list images files. Even if you are interactively browsing the website, you have to click several times and scroll through additional articles before you can actually view the image file that was initially presented to you as a clickable link. This is a frustrating user experience and confusing design. If you have a file name you want to view, just use `ma_image()` for this. It returns a ggplot object of the image file rather than an associated article.
+`mb_image()` returns a ggplot object of the downloaded image. JPEG, PNG, and WebP responses are supported. The downloaded format and resolution are not necessarily those of the original file.
 
 ```{r mb_image3}
 mb_image("File:WorfKehleyr.jpg")
 ```
 
-`mb_image()` can take the additional arguments, `keep = TRUE` to retain the downloaded image file, and `file` to specify the output filename if you do not want it to be derived from the short URL. If you need more control over the plot, set `keep = TRUE` and then load the image file into R directly to plot separately as needed.
+Set `keep = TRUE` to retain the downloaded image file. If `file` is omitted, `mb_image()` derives the name from the short URL and uses an extension that matches the downloaded format. If you supply `file`, the image is saved at that path without conversion. You can then load the saved image into R to plot it separately as needed.
 
 ## Memory Beta timeline
 
@@ -159,17 +159,17 @@ The stories data frame represents a timeline of published stories. Since this is
 * The context. Often missing but sometimes available. This indicates something about the setting such as time travel, alternate timeline, or a flashback.
 * The series a story belongs to.
 * A specific date.
-* The type of media such, e.g., a novel or short story.
+* The type of media, e.g., a novel or short story.
 * Any available notes about a story.
-* The short URL to the full size original image that is the source for a story image thumbnail (if available).
+* The short URL of the file page for a story image (if available).
 
-Either events or stories may be `NULL` if for a given year no entries exist, respectively.
+One of the returned tables may be empty if there are no entries for that period.
 
 ### Different ways to import timeline data
 
 There are several ways to use `mb_timeline()`, based around how the timeline data is organized on Memory Beta. You saw one way above, requesting data for the year 2360. Data can be requested for:
 
-* specific year(s), e.g., `mb_timeline(2360)` or `mb_timeline(2360:2364)`. Note these are integers. All other options are character.
+* specific year(s), e.g., `mb_timeline(2360)` or `mb_timeline(2360:2364)`. Years are supplied as numeric values. All other options are character.
 * a specific decade, appending an `s` to the decade, e.g., `mb_timeline("2360s")`.
 * `mb_timeline("past")` returns timeline data only for the "distant past" section of the timeline.
 * `mb_timeline("future")` returns timeline data only for the "distant future" section of the timeline.
@@ -178,19 +178,18 @@ There are several ways to use `mb_timeline()`, based around how the timeline dat
 
 ### Details
 
-As with `stapi()`, `mb_timeline()` enforces a minimum one-second wait between any page requests. It could be read much faster but this measure forces users to be good neighbors. It is also recommended to try the function on a single year to see if the the results are what you expect and need before wasting time pulling the complete timeline. Note that using `complete` (or `main`, which is almost the same since `past` and `future` are relatively small) can take over ten minutes due to the enforced wait time.
+`mb_timeline()` enforces a minimum one-second wait between its MediaWiki API requests. It could be read much faster but this measure forces users to be good neighbors. It is also recommended to try the function on a single year to see if the results are what you expect and need before wasting time pulling the complete timeline. Note that using `complete` (or `main`, which is almost the same since `past` and `future` are relatively small) can take over ten minutes due to the enforced wait time.
 
-This function is also memoized, meaning its results are cached in memory for each specific call. This prevents wastefully making an identical call twice in the same R session. If you do, the cached result is returned instantly. You will not see the progress printed to the console because the function is not actually called again.
+`mb_timeline()` caches some internal page and parsing results in memory. Repeated calls in the same R session can reuse those results.
 
-When passing integer years to `mb_timeline()` this is the only case where the argument can be a vector. All other options are scalar, including decade. You cannot request multiple decades with `c("2360s", "2370s")`. If this is what you want, use `mb_timeline(2360:2379)`.
+When passing numeric years to `mb_timeline()` this is the only case where the argument can be a vector. All other options are scalar, including decade. You cannot request multiple decades with `c("2360s", "2370s")`. If this is what you want, use `mb_timeline(2360:2379)`.
 
-The year (or other period for `past` and `future`) is printed to the console as `mb_timeline()` progresses through timeline data for each time step. Set `details = FALSE` to suppress this.
 
 ## Search
 
-You can perform a Memory Beta site search using `mb_search()`. This returns a data frame of search results content, including title, truncated text preview, and short URL for the first page of search results. 
+You can perform a Memory Beta site search using `mb_search()`. This returns a data frame with the title, truncated text preview, and short URL for up to ten results from the MediaWiki API.
 
-It does not recursively collate search results through subsequent pages of results. There could be an unexpectedly high number of pages of results depending on the search query. Since the general nature of this search feature seems relatively casual anyway, it aims only to provide a first page preview. As with `mb_article()`, setting `browse = TRUE` opens the page in the browser.
+The results and their order may differ from those shown by the website. As with `mb_article()`, setting `browse = TRUE` opens the page in the browser.
 
 ```{r mb_search}
 mb_search("Guinan")
@@ -198,8 +197,7 @@ mb_search("Guinan")
 
 ## Caveats
 
-Memory Beta contains over 50,000 pages at the time of this `rtrek` version. It is possible that some articles may have idiosyncratic structure that could make them inaccessible by these `rtrek` functions. 
+Some articles have idiosyncratic structures. Content or metadata may be incomplete if a page does not follow the expected structure.
 
-Since this package version is also the first to offer this brand new functionality - and as mentioned, Memory Beta does not offer an API, leading to a less reliable web-scraping approach, it is unknown what the likelihood is at this time of breaking changes occurring during updates to Memory Beta by its maintainers.
 
 *Jolan Tru*.

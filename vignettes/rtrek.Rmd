@@ -27,7 +27,7 @@ library(rtrek)
 st_datasets()
 ```
 
-At this time, several of the datasets are very small and are only included in the package in order to demonstrate some very basic examples and they are not particularly useful or interesting beyond this purpose. However, `rtek` now includes more sizable curated datasets relating the compendium of licensed, published Star Trek literature and multiple versions of Star Trek fictional universe historical timelines.
+At this time, several of the datasets are very small and are only included in the package in order to demonstrate some very basic examples and they are not particularly useful or interesting beyond this purpose. However, `rtrek` now includes more sizable curated datasets relating the compendium of licensed, published Star Trek literature and multiple versions of Star Trek fictional universe historical timelines.
 
 Package datasets in `rtrek` are somewhat eclectic and currently limited. They will expand with further package development. To list all available package datasets with a short description, call `st_datasets()`.
 
@@ -89,7 +89,7 @@ leaflet(d, options = leafletOptions(crs = leafletCRS("L.CRS.Simple"))) %>%
 
 <br/>
 
-The `stSpecies` dataset is just a small table that pairs species named with representative thumbnail avatars, mostly pulled from the Memory Alpha website. There is nothing map-related here, but these are used in this [Stellar Cartography](https://leonawicz.github.io/rtrek/articles/sc.html) example. It is similar to the Leaflet example above, but a bit more interesting, with markers to click on and information displays.
+The `stSpecies` dataset is just a small table that pairs species names with representative thumbnail avatars, mostly pulled from the Memory Alpha website. There is nothing map-related here, but these are used in this [Stellar Cartography](https://leonawicz.github.io/rtrek/articles/sc.html) example. It is similar to the Leaflet example above, but a bit more interesting, with markers to click on and information displays.
 
 In the course of the above map-related examples, a few functions have also been introduced. `st_tiles()` takes an `id` argument that is mapped to the available tile sets in `stTiles` and returns the relevant URL. `st_tiles_data()` takes the same `id` argument and returns a simple example data frame containing ancillary data related to the available locations from `stGeo`. The result is always the same except that the grid cells for locations change with respect to the chosen tile set. Finally, `tile_coords()` can be applied to one of these data frames to add `x` and `y` columns for a CRS that Leaflet will understand.
 
@@ -117,7 +117,7 @@ The other is an event-driven timeline that consists of textual entries referenci
 tlEvents
 ```
 
-The two datasets are quite different in their focus and compliment one another.
+The two datasets are quite different in their focus and complement one another.
 
 ### Footnotes
 
@@ -139,9 +139,9 @@ Nevertheless, it still represents possibly the highest quality representation of
 
 However, it is included because unlike `tlBooks`, which is a timeline of production titles, this timeline dataset is event-driven. While it may now be erroneous in places even independent from being out of date, it is useful for its informative textual entries referencing historically significant events in Star Trek lore.
 
-In summary, these datasets have much value, but they should be used with the awareness that they are necessarily imperfect ans speculative, notably outdated, and `tlEvents` in particular is less able to stand the test of time as the Star Trek universe moves forward with new publications and productions.
+In summary, these datasets have much value, but they should be used with the awareness that they are necessarily imperfect and speculative, notably outdated, and `tlEvents` in particular is less able to stand the test of time as the Star Trek universe moves forward with new publications and productions.
 
-It should also be noted that while it may be tempting to merge these two data frames, this is not advisable if it is important to maintain chronological order. It is generally safe to assume that multiple entries within a single year are listed in a sensible order in cases where it may matter, within-year entries do not have specific, unique within-year dates. They are ordinal only. It is not possible to merge entries from both tables for a specific year and know how the combined set of entries should be ordered- unless you already know everything about Star Trek, in which case please craft the ultimate timeline in a universal file format that can be easily digested by a computer.
+It should also be noted that while it may be tempting to merge these two data frames, this is not advisable if it is important to maintain chronological order. It is generally safe to assume that multiple entries within a single year are listed in a sensible order. Within-year entries do not have specific, unique within-year dates. They are ordinal only. It is not possible to merge entries from both tables for a specific year and know how the combined set of entries should be ordered- unless you already know everything about Star Trek, in which case please craft the ultimate timeline in a universal file format that can be easily digested by a computer.
 
 ## Star Trek API
 
@@ -153,11 +153,11 @@ To use the words of the developers, the STAPI is
 
 *the first public Star Trek API, accessible via REST and SOAP. It's an open source project, that anyone can contribute to.*
 
-The API is highly functional. Please do not abuse the API with constant requests. Their pages suggest no more than one request per second, but I would suggest ten seconds between successive requests. The default anti-DOS measures in `rtrek` limit requests to one per second. You can update this global `rtrek` setting with `options()`, e.g. `options(rtrek_antidos = 10)` for a minimum ten second wait between API calls to be an even better neighbor. `rtrek` will not permit faster requests. If set below one second, the option is ignored and a warning thrown when making any API call.
+The API is highly functional. Please do not abuse the API with constant requests. By default, `rtrek` enforces a one-second minimum wait between successive `stapi()` calls. Requests within a single multi-page search are not individually throttled. To increase the wait between calls, use `options(rtrek_antidos = 10)`, for example. Values below one second are ignored with a warning.
 
 ### STAPI entities
 
-There a many fields, or entities, available in the API. The available IDs can be found in this table:
+There are many fields, or entities, available in the API. The available IDs can be found in this table:
 
 ```{r stapiEntities}
 stapiEntities
@@ -173,7 +173,7 @@ Using `stapi()` should be thought of as a three part process:
 *    Only after taking care to do the previous step, perform the search to return search results.
 *    If satellite data is needed on a unique observation in the search results, call `stapi()` one more time referencing the specific observation.
 
-To determine how many pages of results exist for a given search, set `page_count = TRUE`. The impact on the API will be equivalent to only searching a single page of results. One page contains metadata including the total number of pages. Nothing is returned in this "safe mode", but the total number of search results available is printed to the console.
+To determine how many pages of results exist for a given search, set `page_count = TRUE`. The impact on the API will be equivalent to only searching a single page of results. One page contains metadata including the total number of pages. Nothing is returned in this "safe mode", but the total number of pages available is printed to the console.
 
 Searching movies only returns one page of results. However, there are a lot of characters in the Star Trek universe. Check the total pages available for character search.
 
@@ -183,7 +183,7 @@ stapi("character", page_count = TRUE)
 
 And that is with 100 results per page!
 
-The default `page = 1` only returns the first page. `page` can be a vector, e.g. `page = 1:62`. Results from multi-page searches are automatically combined into a single, constant data frame output. For the second call to `stapi()`, return only page two here, which contains the character, Q (currently, pending future character database updates that may shift the indexing). In case that does change and Q is not always near the top of page two of the search results, the example further below hard-codes his unique/universal ID.
+The default `page = 1` returns the first page. `page` can be a vector, e.g. `page = 1:2`. Results from multi-page searches are combined into a single data frame. The search below shows how to request a nondefault page. The extraction example uses Q's known unique ID independently of the search results.
 
 ```{r stapi_search}
 stapi("character", page = 2)
@@ -202,9 +202,9 @@ Q$episodes %>% select(uid, title, stardateFrom, stardateTo)
 ```
 The data returned on Q is actually a large list, including multiple data frames. For simplicity only a piece of it is shown above. For more examples, see the STAPI [vignette](https://leonawicz.github.io/rtrek/articles/stapi.html).
 
-## Pseudo-APIs
+## Memory Alpha and Memory Beta
 
-Some functions in `rtrek` provide an API-*like* interface to online Star Trek-related data. Specifically, parsing data from the [Memory Alpha](https://memory-alpha.fandom.com/wiki/Portal:Main) and [Memory Beta](https://memory-beta.fandom.com/wiki/Main_Page) websites. These sites do not provide APIs. Therefore the only option is to read pages into R and parse the html. Behind the scenes this is done using the `xml2` and `rvest` packages, but from the user perspective it is presented as passing an API endpoint string to a function.
+`rtrek` uses the MediaWiki API to retrieve content from Memory Alpha and Memory Beta. Some functions parse rendered HTML returned by the API.
 
 `memory_alpha` and `memory_beta`, as well as several other related functions, are available in `rtrek`. These functions access data from Memory Alpha and Memory Beta. For details and examples on these functions, see the Memory Alpha [vignette](https://leonawicz.github.io/rtrek/articles/memory-alpha.html) and the Memory Beta [vignette](https://leonawicz.github.io/rtrek/articles/memory-beta.html).
 

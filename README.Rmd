@@ -19,7 +19,7 @@ knitr::opts_chunk$set(
 [![Codecov test coverage](https://codecov.io/gh/leonawicz/rtrek/graph/badge.svg)](https://app.codecov.io/gh/leonawicz/rtrek)
 [![CRAN status](https://www.r-pkg.org/badges/version/rtrek)](https://CRAN.R-project.org/package=rtrek)
 [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/rtrek)](https://cran.r-project.org/package=rtrek) 
-[![Github Stars](https://img.shields.io/github/stars/leonawicz/rtrek.svg?style=social&label=Github)](https://github.com/leonawicz/rtrek)
+[![GitHub Stars](https://img.shields.io/github/stars/leonawicz/rtrek.svg?style=social&label=GitHub)](https://github.com/leonawicz/rtrek)
 <!-- badges: end -->
 
 The `rtrek` package provides datasets related to the Star Trek fictional universe and functions for working with those datasets. It interfaces with the [Star Trek API](http://stapi.co/) (STAPI), [Memory Alpha](https://memory-alpha.fandom.com/wiki/Portal:Main) and [Memory Beta](https://memory-beta.fandom.com/wiki/Main_Page) to retrieve data, metadata and other information relating to Star Trek.
@@ -59,7 +59,7 @@ Use the Star Trek API (STAPI) to obtain information on the infamous character, Q
 
 The first API call does a lightweight, unobtrusive check to see how many pages of potential search results exist for characters in the database. There are a lot of characters.
 
-The second call grabs only page two results. The third call uses the universal/unique ID `uid` to retrieve data on Q. Think of these three successive uses of `stapi()` as safe mode, search mode and extraction mode.
+The second call returns the first page of search results. The third call uses the universal/unique ID `uid` to retrieve data on Q. Think of these three successive uses of `stapi()` as safe mode, search mode and extraction mode.
 
 ```{r ex, thm = knitr::knit_theme$get("molokai")}
 library(rtrek)
@@ -135,11 +135,11 @@ True (Trek) type fonts to style your Star Trek themed graphics text.
 
 ## Citation
 
-Matthew Leonawicz (`r substr(Sys.Date(), 1, 4)`). rtrek: Data analysis relating to Star Trek. R package version 0.5.2. https://CRAN.R-project.org/package=rtrek
+Matthew Leonawicz (2026). rtrek: Data analysis relating to Star Trek. R package version 0.6.0. https://CRAN.R-project.org/package=rtrek
 
 ## Contribute
 
-Contributions are welcome. Contribute through GitHub via pull request. Please create an issue first if it is regarding any substantive feature add or change.
+Contributions are welcome. Contribute through GitHub via pull request. Please create an issue first if it is regarding any substantive feature addition or change.
 
 ---
 

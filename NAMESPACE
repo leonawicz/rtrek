@@ -22,5 +22,7 @@ export(theme_rtrek_dark)
 export(tile_coords)
 importFrom(memoise,memoise)
 importFrom(tibble,tibble)
-importFrom(tidyr,fill)
-importFrom(tidyr,unnest)
+importFrom(tidyr,
+  fill,
+  unnest
+)

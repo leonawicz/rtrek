@@ -47,10 +47,11 @@ st_transcripts <- function(type = c("clean", "raw")){
   url <- "https://raw.githubusercontent.com/leonawicz/trekscripts/master/"
   url <- paste0(url, ifelse(x == "clean", "prepped", "raw"), ".rds")
   file <- tempfile(basename(url))
-  downloader::download(url, destfile = file, quiet = TRUE, mode = "wb")
-  x <- readRDS(file)
-  unlink(file, recursive = TRUE, force = TRUE)
-  x
+  on.exit(unlink(file), add = TRUE)
+  .rtrek_download(url, destfile = file, quiet = TRUE, mode = "wb")
+  readRDS(file)
 }
 
 .st_transcripts <- memoise::memoise(.st_transcripts)
+
+.rtrek_download <- function(...) downloader::download(...)

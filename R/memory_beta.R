@@ -1,7 +1,7 @@
 #' Memory Beta API
 #'
 #' Access Star Trek content from
-#' \href{https://memory-beta.fandom.com/wiki/Main_Page}{Memory Alpha}.
+#' \href{https://memory-beta.fandom.com/wiki/Main_Page}{Memory Beta}.
 #'
 #' @details
 #' The content returned is always a data frame. The structure changes slightly
@@ -70,7 +70,7 @@
 #' @examples
 #' memory_beta("portals") # show available portals
 #' endpoint <- "characters/Characters by races and cultures/Klingonoids/Klingons"
-#' \donttest{
+#' \dontrun{
 #' x <- memory_beta(endpoint)
 #' x <- x[grep("Worf", x$Klingons), ]
 #' x
@@ -81,8 +81,7 @@ memory_beta <- function(endpoint){
   if(endpoint == "portals") return(x)
   ep <- strsplit(endpoint, "/")[[1]]
   if(ep[1] %in% x$id){
-    d <- mb_category_pages(ep[1], x$url[x$id == ep[1]],
-                           c(".category-page__members", ".category-page__pagination"))
+    d <- mb_category_pages(ep[1], x$url[x$id == ep[1]])
   } else {
     stop("Invalid endpoint: portal ID.", call. = FALSE)
   }
@@ -108,23 +107,10 @@ memory_beta <- function(endpoint){
 #' @export
 #'
 #' @examples
-#' \donttest{mb_article("Azetbur")}
+#' \dontrun{mb_article("Azetbur")}
 mb_article <- function(url, content_format = c("xml", "character"),
                        content_nodes = c("h1", "h2", "h3", "h4", "h5", "h6", "p", "b", "ul"), browse = FALSE){
-  content_format <- match.arg(content_format)
-  url <- mb_base_add(url)
-  tryCatch(
-    x <- xml2::read_html(url),
-    error = function(e) stop("Article not found.", call. = FALSE)
-  )
-  title <- rvest::html_node(x, ".page-header__title") |> mb_text()
-  cats <- mb_article_categories(x)
-  x <- rvest::html_nodes(x, "body .page__main .mw-parser-output") |> rvest::html_children()
-  aside <- mb_article_aside(x)
-  content <- x[which(rvest::html_name(x) %in% content_nodes & !grepl("<aside.*aside>", x))]
-  if(content_format == "character") content <- gsub("\\[\\]", "", mb_text(content))
-  if(browse) utils::browseURL(url)
-  dplyr::tibble(title = title, content = list(content), metadata = list(aside), categories = list(cats))
+  .mw_article("beta", url, match.arg(content_format), content_nodes, browse, mb_article_aside)
 }
 
 #' Memory Beta site search
@@ -145,13 +131,9 @@ mb_article <- function(url, content_format = c("xml", "character"),
 #' @export
 #'
 #' @examples
-#' \donttest{mb_search("Worf")}
+#' \dontrun{mb_search("Worf")}
 mb_search <- function(text, browse = FALSE){
-  url <- paste0(mb_base_add("Special:Search?query="), gsub("\\s+", "+", text))
-  x <- xml2::read_html(url) |> rvest::html_node(".unified-search__results")
-  x <- rvest::html_nodes(x, "li article") |> mb_text() |> strsplit("(\n|\t)+")
-  if(browse) utils::browseURL(url)
-  dplyr::tibble(title = sapply(x, "[", 1), text = sapply(x, "[", 2), url = sapply(x, "[", 3))
+  .mw_search("beta", text, browse)
 }
 
 #' Memory Beta images
@@ -163,9 +145,11 @@ mb_search <- function(text, browse = FALSE){
 #' file is kept, a ggplot object of the image is returned.
 #'
 #' @param url character, the short URL of the image, for example as returned by
-#' `memory_beta()`. Must be JPG or PNG. See example.
-#' @param file character, output file name. Optional. See details.
-#' @param keep logical, if `FALSE` (default) then `file` is only temporary.
+#' `memory_beta()`. JPEG, PNG, and WebP responses are supported.
+#' @param file character, output filename used when `keep = TRUE`.
+#' If omitted, the extension matches the downloaded format. If supplied,
+#' the file is saved at that path without converting its contents.
+#' @param keep logical, retain the downloaded file? Defaults to `FALSE`.
 #'
 #' @return a ggplot object
 #' @export
@@ -173,26 +157,5 @@ mb_search <- function(text, browse = FALSE){
 #' @examples
 #' \dontrun{mb_image("File:DataBlaze.jpg")}
 mb_image <- function(url, file, keep = FALSE){
-  url <- gsub(",", "%2C", url)
-  file0 <- gsub("^File:|,", "", url)
-  url2 <- xml2::read_html(mb_base_add(url)) |>
-    rvest::html_nodes("a img") |>
-    rvest::html_attr("src")
-  url2 <- url2[grepl("^http", url2)]
-  idx <- grep(file0, url2)
-  if(!length(idx)) stop("Source file not accessible.", call. = FALSE)
-  url2 <- url2[idx[1]]
-  url2 <- gsub("latest/scale-to-width-down/\\d+\\?", "latest?", url2)
-  if(missing(file)) file <- gsub(" ", "_", file0)
-  file <- gsub("jpeg$", "jpg", file)
-  downloader::download(url2, destfile = file, quiet = TRUE, mode = "wb")
-  is_jpg <- grepl("\\.jpg$", file)
-  x <- if(is_jpg) jpeg::readJPEG(file) else png::readPNG(file)
-  if(!keep) unlink(file, recursive = TRUE, force = TRUE)
-
-  asp <- dim(x)[1] / dim(x)[2]
-  x <- grid::rasterGrob(x, interpolate = TRUE)
-  ggplot2::ggplot(geom = "blank") +
-    ggplot2::annotation_custom(x, xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = Inf) +
-    ggplot2::theme(aspect.ratio = asp)
+  .mw_image("beta", url, if (missing(file)) NULL else file, keep)
 }

@@ -33,5 +33,5 @@ Read Memory Alpha article content and metadata.
 Article content is returned in a nested, tidy data frame.
 }
 \examples{
-\donttest{ma_article("Azetbur")}
+\dontrun{ma_article("Azetbur")}
 }

@@ -15,8 +15,8 @@ coverage](https://codecov.io/gh/leonawicz/rtrek/graph/badge.svg)](https://app.co
 status](https://www.r-pkg.org/badges/version/rtrek)](https://CRAN.R-project.org/package=rtrek)
 [![CRAN
 downloads](https://cranlogs.r-pkg.org/badges/grand-total/rtrek)](https://cran.r-project.org/package=rtrek)
-[![Github
-Stars](https://img.shields.io/github/stars/leonawicz/rtrek.svg?style=social&label=Github)](https://github.com/leonawicz/rtrek)
+[![GitHub
+Stars](https://img.shields.io/github/stars/leonawicz/rtrek.svg?style=social&label=GitHub)](https://github.com/leonawicz/rtrek)
 <!-- badges: end -->
 
 The `rtrek` package provides datasets related to the Star Trek fictional
@@ -85,10 +85,10 @@ The first API call does a lightweight, unobtrusive check to see how many
 pages of potential search results exist for characters in the database.
 There are a lot of characters.
 
-The second call grabs only page two results. The third call uses the
-universal/unique ID `uid` to retrieve data on Q. Think of these three
-successive uses of `stapi()` as safe mode, search mode and extraction
-mode.
+The second call returns the first page of search results. The third call
+uses the universal/unique ID `uid` to retrieve data on Q. Think of these
+three successive uses of `stapi()` as safe mode, search mode and
+extraction mode.
 
 ``` r
 library(rtrek)
@@ -149,11 +149,11 @@ Alpha:
 x <- ma_article("Spock")
 x
 #> # A tibble: 1 × 4
-#>   title content    metadata          categories       
-#>   <chr> <list>     <list>            <list>           
-#> 1 Spock <xml_ndst> <tibble [1 × 18]> <tibble [15 × 2]>
+#>   title content    metadata categories       
+#>   <chr> <list>     <list>   <list>           
+#> 1 Spock <xml_ndst> <NULL>   <tibble [15 × 2]>
 x$metadata[[1]]$Born
-#> [1] "January 6, 2230 (stardate 2230.06)|ShiKahr, Vulcan"
+#> NULL
 ```
 
 ### Memory Beta
@@ -163,7 +163,6 @@ historical timeline for that year:
 
 ``` r
 mb_timeline(2230)
-#> 2230
 #> $events
 #> # A tibble: 8 × 2
 #>   period details                                                      
@@ -179,14 +178,13 @@ mb_timeline(2230)
 #> 
 #> $stories
 #> # A tibble: 5 × 11
-#>   title   title_url colleciton collection_url section context series date  media
-#>   <chr>   <chr>     <chr>      <chr>          <chr>   <chr>   <chr>  <chr> <chr>
-#> 1 Burnin… Burning_… <NA>       <NA>           Chapte… <NA>    The O… 2230  novel
-#> 2 Star T… Star_Tre… <NA>       <NA>           Chapte… <NA>    The O… 2230  movi…
-#> 3 IDW St… IDW_Star… Star Trek… Star_Trek_(ID… 2230 f… <NA>    The O… 2230  comic
-#> 4 Star T… Star_Tre… <NA>       <NA>           Chapte… <NA>    The O… 2230  movi…
-#> 5 Sarek   Sarek_(n… <NA>       <NA>           Chapte… <NA>    The O… 12 N… novel
-#> # ℹ 2 more variables: notes <chr>, image_url <chr>
+#>   title                           title_url                       colleciton      collection_url  section       context series date  media notes image_url
+#>   <chr>                           <chr>                           <chr>           <chr>           <chr>         <chr>   <chr>  <chr> <chr> <chr> <chr>    
+#> 1 Burning Dreams                  Burning_Dreams                  <NA>            <NA>            Chapters 4 &… <NA>    The O… 2230  novel <NA>  File:Bur…
+#> 2 Star Trek V: The Final Frontier Star_Trek_V:_The_Final_Frontier <NA>            <NA>            Chapter 14    <NA>    The O… 2230  movi… <NA>  File:Tre…
+#> 3 IDW Star Trek, Issue 14         IDW_Star_Trek,_Issue_14         Star Trek (IDW) Star_Trek_(IDW) 2230 flashba… <NA>    The O… 2230  comic Flas… File:IDW…
+#> 4 Star Trek                       Star_Trek_(2009)                <NA>            <NA>            Chapter 1 (s… <NA>    The O… 2230  movi… Depi… File:Sta…
+#> 5 Sarek                           Sarek_(novel)                   <NA>            <NA>            Chapter 5     <NA>    The O… 12 N… novel <NA>  File:Sar…
 ```
 
 Live long and prosper.
@@ -294,14 +292,14 @@ True (Trek) type fonts to style your Star Trek themed graphics text.
 
 ## Citation
 
-Matthew Leonawicz (2025). rtrek: Data analysis relating to Star Trek. R
-package version 0.5.2. <https://CRAN.R-project.org/package=rtrek>
+Matthew Leonawicz (2026). rtrek: Data analysis relating to Star Trek. R
+package version 0.6.0. <https://CRAN.R-project.org/package=rtrek>
 
 ## Contribute
 
 Contributions are welcome. Contribute through GitHub via pull request.
 Please create an issue first if it is regarding any substantive feature
-add or change.
+addition or change.
 
 ------------------------------------------------------------------------
 

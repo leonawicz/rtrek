@@ -23,7 +23,7 @@ mb_select <- function(d, ep, .id){
   url <- dplyr::filter(d, .data[[.id]] == ep[1])$url
   if(!length(url)) stop(paste0("Invalid endpoint: ", ep[1], "."), call. = FALSE)
   if(grepl("^Category:", url)){
-    d <- mb_category_pages(ep[1], url, c(".category-page__members", ".category-page__pagination"))
+    d <- mb_category_pages(ep[1], url)
   } else {
     if(length(ep) > 1) stop(paste0("Invalid endpoint: ", ep[1],
                                    " is an article but `endpoint` does not terminate here."), call. = FALSE)
@@ -37,36 +37,12 @@ mb_select <- function(d, ep, .id){
 mb_select <- memoise::memoise(mb_select)
 
 # Recursively collate all subcategories or articles for a given category's page(s)
-mb_category_pages <- function(id, url, nodes, d0 = NULL){
-  x <- xml2::read_html(mb_base_add(url))
-  x1 <- rvest::html_nodes(x, nodes[1]) |> rvest::html_nodes("ul a")
-  x1 <- x1[grepl("class=\"category-page__member-link\"", x1)]
-  txt <- mb_text(x1) |> mb_strip_prefix()
-  url <- mb_href(x1)
-  d <- dplyr::tibble(txt, url) |> stats::setNames(c(id, "url"))
-  if(!is.null(d0)) d <- dplyr::bind_rows(d0, d)
-
-  x <- rvest::html_nodes(x, nodes[2]) |> rvest::html_nodes("a")
-  if(!length(x)) return(d)
-  txt <- mb_text(x)
-  url <- mb_href(x)
-  idx <- grep("^Next$", txt)
-  if(!length(idx)){
-    d
-  } else {
-    Recall(id, url[idx[1]], nodes, d)
-  }
+mb_category_pages <- function(id, url){
+  .mw_category_members("beta", id, url, mb_strip_prefix)
 }
 
 mb_category_pages <- memoise::memoise(mb_category_pages)
 
-mb_article_categories <- function(x){
-  x <- rvest::html_node(x, "#articleCategories") |> rvest::html_nodes("li span a")
-  x <- x[!grepl(".*Category:Memory_Beta_pages_with.*", x)]
-  url <- mb_href(x)
-  x <- mb_text(x)
-  dplyr::tibble(categories = x, url = url)
-}
 
 mb_article_aside <- function(x){
   x <- rvest::html_children(x)
@@ -96,11 +72,5 @@ mb_article_aside <- function(x){
 }
 
 .mb_aside_image <- function(x){
-  idx <- which(rvest::html_name(x) %in% c("section","figure"))[1]
-  if(!length(idx)) return(as.character(NA))
-  x <- rvest::html_nodes(x[idx], ".image-thumbnail") |> mb_href()
-  x <- strsplit(x, "/")[[1]]
-  idx <- grep("\\.(jpg|png)$", x, ignore.case = TRUE)
-  if(!length(idx)) return(as.character(NA))
-  paste0("File:", x[idx])
+  .mw_aside_image(x)
 }

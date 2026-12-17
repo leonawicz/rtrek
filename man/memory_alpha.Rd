@@ -81,7 +81,7 @@ articles.
 
 \examples{
 memory_alpha("portals") # show available portals
-\donttest{
+\dontrun{
 memory_alpha("people") # show portal categories for People portal
 memory_alpha("people/Klingons") # show people in Klingons subcategory
 memory_alpha("people/Klingons/Worf") # return terminal article content

@@ -48,7 +48,7 @@ movie metadata, or production company information. Fictional world data is
 secondary and more limited.
 }
 \examples{
-\donttest{
+\dontrun{
 library(dplyr)
 stapi("character", page_count = TRUE) # check first
 stapi("character", page = 2) |> select(1:2)

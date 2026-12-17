@@ -38,7 +38,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rtrek</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.5.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.6.0</span>
       </span>
     </div>
 
@@ -162,8 +162,8 @@ multiple individual novels. Inspect the data.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> The St… James… <span style="text-decoration: underline;">2</span>013. Pocket B… 978145169… TNG    <span style="color: #BB0000;">NA</span>            5  29.2 <span style="text-decoration: underline;">212</span>328</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 256 more rows</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: dedication &lt;chr&gt;</span></span></span></code></pre></div>
-<p>Create a plot, separating each series in a different panel rather
-than using color to differentiate them.</p>
+<p>Create a plot, using color to distinguish the series in the same
+panel.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clrs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cornflowerblue"</span>, <span class="st">"orange"</span>, <span class="st">"purple"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">date</span>, <span class="va">nword</span>, color <span class="op">=</span> <span class="va">series</span>, fill <span class="op">=</span> <span class="va">series</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
@@ -173,7 +173,7 @@ than using color to differentiate them.</p>
 <span>       x <span class="op">=</span> <span class="st">"Publication date"</span>, y <span class="op">=</span> <span class="st">"Word count (Thousand words)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">clrs</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">clrs</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1987</span>, <span class="fl">2018</span>, by <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.5</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1987</span>, <span class="fl">2018</span>, by <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ex-word-count_files/figure-html/ex1_plot-1.png" width="100%"></p>
+<p><img src="ex-word-count_files/figure-html/ex1_plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Look at the marginal change through time in average word count (pool
 all three series) with a simple linear model.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -196,16 +196,12 @@ all three series) with a simple linear model.</p>
 <span><span class="co">#&gt; Residual standard error: 27.17 on 264 degrees of freedom</span></span>
 <span><span class="co">#&gt; Multiple R-squared:  0.05709,    Adjusted R-squared:  0.05352 </span></span>
 <span><span class="co">#&gt; F-statistic: 15.98 on 1 and 264 DF,  p-value: 8.298e-05</span></span></code></pre></div>
-<p>There is about a 40% increase in average word count per novel across
-the three series from the the first TNG novel in 1987 through 2017. In
-the case of the Voyager novels, however, the average word count
-approximately doubles and does so over a short production run. It is
-worth noting that as word count has trended upward noticeably, novels
-from these series have also been published less frequently. If you have
-read many of these book in paperback form, both the oldest and the more
-recent ones, this should not be a surprising result. Many of the newer
-releases have notably more pages and smaller font than the novels from
-the earlier years.</p>
+<p>The pooled model estimates the change in average word count per novel
+from the first TNG novel in 1987 through 2017. The separate fitted lines
+show how the trends differ by series. If you have read many of these
+books in paperback form, both the oldest and the more recent ones, the
+upward trends may not be surprising. Some newer releases have more pages
+and smaller type than novels from the earlier years.</p>
 <p>In this next example, consider all books from all series available in
 <code>stBooks</code>, with the exception of Omnibus editions and those
 falling into the reference category. This example looks at cumulative
@@ -282,7 +278,7 @@ object that will display the key as an inset figure.</p>
 <code class="sourceCode R"><span><span class="va">brks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1967</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1970</span>, <span class="fl">2015</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, <span class="fl">2018</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">date</span>, <span class="va">total_words</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_step</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">1</span>, color <span class="op">=</span> <span class="st">"gray30"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_step</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span>, color <span class="op">=</span> <span class="st">"gray30"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">series</span>, shape <span class="op">=</span> <span class="fl">21</span>, fill <span class="op">=</span> <span class="st">"#FF3030"</span>, size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="https://ggrepel.slowkow.com/reference/geom_text_repel.html" class="external-link">geom_label_repel</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">series</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">series</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"white"</span>, fill <span class="op">=</span> <span class="st">"#FF3030CC"</span>, </span>
 <span>                   segment.color <span class="op">=</span> <span class="st">"black"</span>, fontface <span class="op">=</span> <span class="st">"bold"</span>, label.size <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
@@ -295,7 +291,7 @@ object that will display the key as an inset figure.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>expand <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">coord_cartesian</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1966.5</span>, <span class="fl">2019</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotation_custom.html" class="external-link">annotation_custom</a></span><span class="op">(</span><span class="va">key</span>, xmin <span class="op">=</span> <span class="fl">2007</span>, ymax <span class="op">=</span> <span class="fl">35</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ex-word-count_files/figure-html/ex2_plot-1.png" width="100%"></p>
+<p><img src="ex-word-count_files/figure-html/ex2_plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The golden age of licensed Star Trek novel publishing is clear. The
 1990s and 2000s saw the creation of many new series as well of regular
 publication of new novels from existing ones. The current trajectory
@@ -318,7 +314,7 @@ written. Data up to date only through 2017.</p>
 
 <div class="pkgdown">
   <p></p>
-<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.2.</p>
+<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
       </footer>

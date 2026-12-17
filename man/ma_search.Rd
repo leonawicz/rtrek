@@ -26,5 +26,5 @@ the search query. Since the general nature of this search feature seems
 relatively casual anyway, it aims only to provide a first page preview.
 }
 \examples{
-\donttest{ma_search("Worf")}
+\dontrun{ma_search("Worf")}
 }

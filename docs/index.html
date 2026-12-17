@@ -40,7 +40,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="index.html">rtrek</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.5.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.6.0</span>
       </span>
     </div>
 
@@ -135,7 +135,7 @@
 <p>Install the development version from GitHub with</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"leonawicz/rtrek"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"leonawicz/rtrek"</span><span class="op">)</span></span></code></pre></div>
 <h2 style="padding-bottom:0px;" id="installation-1">
 Examples
 <a class="anchor" aria-label="anchor" href="#installation-1"></a>
@@ -151,7 +151,7 @@ Time to be good detectives. Good thing Data has R installed.
 </h3>
 <p>Use the Star Trek API (STAPI) to obtain information on the infamous character, Q. Specifically, retrieve data on his appearances and the stardates when he shows up.</p>
 <p>The first API call does a lightweight, unobtrusive check to see how many pages of potential search results exist for characters in the database. There are a lot of characters.</p>
-<p>The second call grabs only page two results. The third call uses the universal/unique ID <code>uid</code> to retrieve data on Q. Think of these three successive uses of <code><a href="reference/stapi.html">stapi()</a></code> as safe mode, search mode and extraction mode.</p>
+<p>The second call returns the first page of search results. The third call uses the universal/unique ID <code>uid</code> to retrieve data on Q. Think of these three successive uses of <code><a href="reference/stapi.html">stapi()</a></code> as safe mode, search mode and extraction mode.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/leonawicz/rtrek" class="external-link">rtrek</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
@@ -209,11 +209,11 @@ Time to be good detectives. Good thing Data has R installed.
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ma_article.html">ma_article</a></span><span class="op">(</span><span class="st">"Spock"</span><span class="op">)</span></span>
 <span><span class="va">x</span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 4</span></span>
-<span><span class="co">#&gt;   title content    metadata          categories       </span></span>
-<span><span class="co">#&gt;   &lt;chr&gt; &lt;list&gt;     &lt;list&gt;            &lt;list&gt;           </span></span>
-<span><span class="co">#&gt; 1 Spock &lt;xml_ndst&gt; &lt;tibble [1 × 18]&gt; &lt;tibble [15 × 2]&gt;</span></span>
+<span><span class="co">#&gt;   title content    metadata categories       </span></span>
+<span><span class="co">#&gt;   &lt;chr&gt; &lt;list&gt;     &lt;list&gt;   &lt;list&gt;           </span></span>
+<span><span class="co">#&gt; 1 Spock &lt;xml_ndst&gt; &lt;NULL&gt;   &lt;tibble [15 × 2]&gt;</span></span>
 <span><span class="va">x</span><span class="op">$</span><span class="va">metadata</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">Born</span></span>
-<span><span class="co">#&gt; [1] "January 6, 2230 (stardate 2230.06)|ShiKahr, Vulcan"</span></span></code></pre></div>
+<span><span class="co">#&gt; NULL</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="memory-beta">Memory Beta<a class="anchor" aria-label="anchor" href="#memory-beta"></a>
@@ -221,7 +221,6 @@ Time to be good detectives. Good thing Data has R installed.
 <p>Spock was born in 2230. Obtain a subset of the Star Trek universe historical timeline for that year:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/mb_timeline.html">mb_timeline</a></span><span class="op">(</span><span class="fl">2230</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 2230</span></span>
 <span><span class="co">#&gt; $events</span></span>
 <span><span class="co">#&gt; # A tibble: 8 × 2</span></span>
 <span><span class="co">#&gt;   period details                                                      </span></span>
@@ -237,14 +236,13 @@ Time to be good detectives. Good thing Data has R installed.
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stories</span></span>
 <span><span class="co">#&gt; # A tibble: 5 × 11</span></span>
-<span><span class="co">#&gt;   title   title_url colleciton collection_url section context series date  media</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;     &lt;chr&gt;      &lt;chr&gt;          &lt;chr&gt;   &lt;chr&gt;   &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt;</span></span>
-<span><span class="co">#&gt; 1 Burnin… Burning_… &lt;NA&gt;       &lt;NA&gt;           Chapte… &lt;NA&gt;    The O… 2230  novel</span></span>
-<span><span class="co">#&gt; 2 Star T… Star_Tre… &lt;NA&gt;       &lt;NA&gt;           Chapte… &lt;NA&gt;    The O… 2230  movi…</span></span>
-<span><span class="co">#&gt; 3 IDW St… IDW_Star… Star Trek… Star_Trek_(ID… 2230 f… &lt;NA&gt;    The O… 2230  comic</span></span>
-<span><span class="co">#&gt; 4 Star T… Star_Tre… &lt;NA&gt;       &lt;NA&gt;           Chapte… &lt;NA&gt;    The O… 2230  movi…</span></span>
-<span><span class="co">#&gt; 5 Sarek   Sarek_(n… &lt;NA&gt;       &lt;NA&gt;           Chapte… &lt;NA&gt;    The O… 12 N… novel</span></span>
-<span><span class="co">#&gt; # ℹ 2 more variables: notes &lt;chr&gt;, image_url &lt;chr&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt;   title                           title_url                       colleciton      collection_url  section       context series date  media notes image_url</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;                           &lt;chr&gt;                           &lt;chr&gt;           &lt;chr&gt;           &lt;chr&gt;         &lt;chr&gt;   &lt;chr&gt;  &lt;chr&gt; &lt;chr&gt; &lt;chr&gt; &lt;chr&gt;    </span></span>
+<span><span class="co">#&gt; 1 Burning Dreams                  Burning_Dreams                  &lt;NA&gt;            &lt;NA&gt;            Chapters 4 &amp;… &lt;NA&gt;    The O… 2230  novel &lt;NA&gt;  File:Bur…</span></span>
+<span><span class="co">#&gt; 2 Star Trek V: The Final Frontier Star_Trek_V:_The_Final_Frontier &lt;NA&gt;            &lt;NA&gt;            Chapter 14    &lt;NA&gt;    The O… 2230  movi… &lt;NA&gt;  File:Tre…</span></span>
+<span><span class="co">#&gt; 3 IDW Star Trek, Issue 14         IDW_Star_Trek,_Issue_14         Star Trek (IDW) Star_Trek_(IDW) 2230 flashba… &lt;NA&gt;    The O… 2230  comic Flas… File:IDW…</span></span>
+<span><span class="co">#&gt; 4 Star Trek                       Star_Trek_(2009)                &lt;NA&gt;            &lt;NA&gt;            Chapter 1 (s… &lt;NA&gt;    The O… 2230  movi… Depi… File:Sta…</span></span>
+<span><span class="co">#&gt; 5 Sarek                           Sarek_(novel)                   &lt;NA&gt;            &lt;NA&gt;            Chapter 5     &lt;NA&gt;    The O… 12 N… novel &lt;NA&gt;  File:Sar…</span></span></code></pre></div>
 <p>Live long and prosper.</p>
 </div>
 </div>
@@ -253,7 +251,7 @@ Time to be good detectives. Good thing Data has R installed.
 </h2>
 <div class="row">
 <div class="col-sm-2">
-<p><a href="https://github.com/leonawicz/rtrek" class="external-link"><img src="https://raw.githubusercontent.com/leonawicz/rtrek/master/man/figures/logo.png" style="margin-right:20px;margin-bottom:0;" width="120" align="left"></a></p>
+<p><a href="https://github.com/leonawicz/rtrek" class="external-link"><img src="https://raw.githubusercontent.com/leonawicz/rtrek/master/man/figures/logo.png" style="margin-right:20px;margin-bottom:0;" width="60" align="left"></a></p>
 </div>
 <div class="col-sm-10">
 <h4 style="padding:30px 0 0 0;margin-top:5px;margin-bottom:5px;">
@@ -265,7 +263,7 @@ Time to be good detectives. Good thing Data has R installed.
 <p><br></p>
 <div class="row">
 <div class="col-sm-2">
-<p><a href="https://github.com/leonawicz/lcars" class="external-link"><img src="https://raw.githubusercontent.com/leonawicz/lcars/master/man/figures/logo.png" style="margin-right:20px;margin-bottom:0;" width="120" align="left"></a></p>
+<p><a href="https://github.com/leonawicz/lcars" class="external-link"><img src="https://raw.githubusercontent.com/leonawicz/lcars/master/man/figures/logo.png" style="margin-right:20px;margin-bottom:0;" width="60" align="left"></a></p>
 </div>
 <div class="col-sm-10">
 <h4 style="padding:30px 0 0 0;margin-top:5px;margin-bottom:5px;">
@@ -277,7 +275,7 @@ Time to be good detectives. Good thing Data has R installed.
 <p><br></p>
 <div class="row">
 <div class="col-sm-2">
-<p><a href="https://github.com/leonawicz/trekcolors" class="external-link"><img src="https://raw.githubusercontent.com/leonawicz/trekcolors/master/man/figures/logo.png" style="margin-right:20px;margin-bottom:0;" width="120" align="left"></a></p>
+<p><a href="https://github.com/leonawicz/trekcolors" class="external-link"><img src="https://raw.githubusercontent.com/leonawicz/trekcolors/master/man/figures/logo.png" style="margin-right:20px;margin-bottom:0;" width="60" align="left"></a></p>
 </div>
 <div class="col-sm-10">
 <h4 style="padding:30px 0 0 0;margin-top:5px;margin-bottom:5px;">
@@ -289,7 +287,7 @@ Time to be good detectives. Good thing Data has R installed.
 <p><br></p>
 <div class="row">
 <div class="col-sm-2">
-<p><a href="https://github.com/leonawicz/trekfont" class="external-link"><img src="https://raw.githubusercontent.com/leonawicz/trekfont/master/man/figures/logo.png" style="margin-right:20px;margin-bottom:0;" width="120" align="left"></a></p>
+<p><a href="https://github.com/leonawicz/trekfont" class="external-link"><img src="https://raw.githubusercontent.com/leonawicz/trekfont/master/man/figures/logo.png" style="margin-right:20px;margin-bottom:0;" width="60" align="left"></a></p>
 </div>
 <div class="col-sm-10">
 <h4 style="padding:30px 0 0 0;margin-top:5px;margin-bottom:5px;">
@@ -303,12 +301,12 @@ Time to be good detectives. Good thing Data has R installed.
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>Matthew Leonawicz (2025). rtrek: Data analysis relating to Star Trek. R package version 0.5.2. <a href="https://CRAN.R-project.org/package=rtrek" class="external-link uri">https://CRAN.R-project.org/package=rtrek</a></p>
+<p>Matthew Leonawicz (2026). rtrek: Data analysis relating to Star Trek. R package version 0.6.0. <a href="https://CRAN.R-project.org/package=rtrek" class="external-link uri">https://CRAN.R-project.org/package=rtrek</a></p>
 </div>
 <div class="section level2">
 <h2 id="contribute">Contribute<a class="anchor" aria-label="anchor" href="#contribute"></a>
 </h2>
-<p>Contributions are welcome. Contribute through GitHub via pull request. Please create an issue first if it is regarding any substantive feature add or change.</p>
+<p>Contributions are welcome. Contribute through GitHub via pull request. Please create an issue first if it is regarding any substantive feature addition or change.</p>
 <hr>
 <p>Please note that the <code>rtrek</code> project is released with a <a href="https://github.com/leonawicz/rtrek/blob/master/CODE_OF_CONDUCT.md" class="external-link">Contributor Code of Conduct</a>. By contributing to this project, you agree to abide by its terms.</p>
 </div>
@@ -363,7 +361,7 @@ Time to be good detectives. Good thing Data has R installed.
 <li><a href="https://app.codecov.io/gh/leonawicz/rtrek" class="external-link"><img src="https://codecov.io/gh/leonawicz/rtrek/graph/badge.svg" alt="Codecov test coverage"></a></li>
 <li><a href="https://CRAN.R-project.org/package=rtrek" class="external-link"><img src="https://www.r-pkg.org/badges/version/rtrek" alt="CRAN status"></a></li>
 <li><a href="https://cran.r-project.org/package=rtrek" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/rtrek" alt="CRAN downloads"></a></li>
-<li><a href="https://github.com/leonawicz/rtrek" class="external-link"><img src="https://img.shields.io/github/stars/leonawicz/rtrek.svg?style=social&amp;label=Github" alt="Github Stars"></a></li>
+<li><a href="https://github.com/leonawicz/rtrek" class="external-link"><img src="https://img.shields.io/github/stars/leonawicz/rtrek.svg?style=social&amp;label=GitHub" alt="GitHub Stars"></a></li>
 </ul>
 </div>
 
@@ -378,7 +376,7 @@ Time to be good detectives. Good thing Data has R installed.
 
 <div class="pkgdown">
   <p></p>
-<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.2.</p>
+<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
       </footer>

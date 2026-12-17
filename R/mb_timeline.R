@@ -45,7 +45,7 @@
 #' @export
 #'
 #' @examples
-#' \donttest{mb_timeline(2360)}
+#' \dontrun{mb_timeline(2360)}
 #' \dontrun{
 #' mb_timeline("2360s")
 #' mb_timeline("past")
@@ -96,13 +96,11 @@ mb_tl_past <- function(html = FALSE){
     purrr::transpose() |>
     purrr::map(dplyr::bind_rows)
 
-  recent_past <- mb_base_add("Memory_Beta_Chronology:_Recent_Past")
-  x1 <- xml2::read_html(recent_past) |>
-    rvest::html_nodes("body .page__main .mw-parser-output")
-  recent_past2 <- x1 |> rvest::html_nodes(".mw-headline > a") |> mb_href()
-  x1_events <- purrr::map(recent_past2, .mb_tl_list, as_html = html, stories = FALSE) |>
-    purrr::transpose()
-  x1_events <- dplyr::bind_rows(x1_events[[1]])
+  x1 <- mb_tl_safe_read("Memory_Beta_Chronology:_Recent_Past")
+  recent_past2 <- mb_tl_heading_pages(x1)
+  x1_events <- purrr::map_dfr(recent_past2, function(page) {
+    .mb_tl_list(page, as_html = html, stories = FALSE)$events
+  })
 
   tbls <- x1 |> rvest::html_nodes("table")
   tbls <- tbls[is.na(rvest::html_attr(tbls, "class"))]
@@ -114,14 +112,19 @@ mb_tl_past <- function(html = FALSE){
 
 mb_tl_past <- memoise::memoise(mb_tl_past)
 
-mb_tl_future <- function(html = FALSE){
-  x <- mb_base_add("Memory_Beta_Chronology:_Far_Future") |> xml2::read_html() |>
-    rvest::html_nodes("body .page__main .mw-parser-output")
-  x2 <- x |> rvest::html_nodes(".mw-headline > a") |> mb_href()
-  events <- purrr::map(x2, .mb_tl_list, as_html = html, stories = FALSE) |> purrr::transpose()
-  events <- dplyr::bind_rows(events[[1]])
+mb_tl_heading_pages <- function(x){
+  links <- rvest::html_elements(x, "h2 a, h3 a, h4 a")
+  href <- rvest::html_attr(links, "href")
+  keep <- !is.na(href) & grepl("^(/wiki/|https://memory-beta[.]fandom[.]com/wiki/)", href)
+  unique(mb_href(links[keep]))
+}
 
-  tbls <- x |> rvest::html_nodes("table")
+mb_tl_future <- function(html = FALSE){
+  x <- mb_tl_safe_read("Memory_Beta_Chronology:_Far_Future")
+  events <- purrr::map_dfr(mb_tl_heading_pages(x), function(page) {
+    .mb_tl_list(page, as_html = html, stories = FALSE)$events
+  })
+  tbls <- rvest::html_nodes(x, "table")
   tbls <- tbls[is.na(rvest::html_attr(tbls, "class"))]
   stories <- purrr::map_dfr(seq_along(tbls), ~.mb_stories_df(tbls[.x]))
   list(events = events, stories = stories)
@@ -139,16 +142,12 @@ mb_tl_by_decade_year <- function(min = "1800s", max = "2490s", html = FALSE){
 }
 
 mb_tl_safe_read <- function(url){
-  .antidos("mbtl")
-  cat(url, "\n")
-  x <- xml2::read_html(mb_base_add(url))
-  assign("mbtl", Sys.time(), envir = rtrek_api_time)
-  x
+  .mw_parse("beta", url)$content
 }
 
 decade_year_pages <- function(url){
   x0 <- mb_tl_safe_read(url)
-  x <- rvest::html_nodes(x0, "body .page__main .mw-parser-output")
+  x <- x0
   if(!length(rvest::html_nodes(x, "#Years"))){
     x0 <- list(x0)
     names(x0) <- url
@@ -174,15 +173,14 @@ decade_year_pages <- memoise::memoise(decade_year_pages)
   }
   period <- gsub("_", " ", url)
 
-  x <- rvest::html_nodes(x, "body .page__main .mw-parser-output") |>
-    rvest::html_nodes("h2, h3, h4, li, table")
+  x <- rvest::html_nodes(x, "h2, h3, h4, li, table")
 
   # Remove TOC section (and anything prior)
   idx <- grep("toclevel", rvest::html_attr(x, "class"), ignore.case = TRUE)
   if(length(idx)) x <- x[-c(1:max(idx))]
   # Remove external link section (and anything beyond)
   idx <- grep("External link", rvest::html_text(x), ignore.case = TRUE)
-  if(length(idx)) x <- x[1:(idx - 1)]
+  if (length(idx)) x <- x[seq_len(idx[1L] - 1L)]
   # Remove ref/note section
   idx <- grep("cite_note", rvest::html_attr(x, "id"), ignore.case = TRUE)
   if(length(idx)) x <- x[-idx]
@@ -197,14 +195,14 @@ decade_year_pages <- memoise::memoise(decade_year_pages)
   txt <- trimws(gsub("\\[(citation*|\\d+|)\\](\\[.*|)$", "", trimws(rvest::html_text(x))))
 
   # Separate from Stories section
-  stories_idx <- grep("^Stories", txt)
+  stories_idx <- utils::head(which(grepl("^Stories", txt) & tag_names %in% c("h2", "h3", "h4")), 1L)
   if(length(stories_idx)){
-    tag_names <- tag_names[1:(stories_idx - 1)]
-    txt <- txt[1:(stories_idx - 1)]
+    tag_names <- tag_names[seq_len(stories_idx - 1L)]
+    txt <- txt[seq_len(stories_idx - 1L)]
   }
 
   # Reconstruct basic HTML
-  html <- paste0("<", tag_names, ">", txt, "</", tag_names, ">")
+  html <- if (length(tag_names)) paste0("<", tag_names, ">", txt, "</", tag_names, ">") else character()
   ul_start <- tag_names == "li" & c("x", tag_names[-length(tag_names)]) != "li"
   ul_end <- tag_names == "li" & c(tag_names[-1], "x") != "li"
   html[ul_start] <- paste0("<ul>", html[ul_start])
@@ -212,7 +210,7 @@ decade_year_pages <- memoise::memoise(decade_year_pages)
   html <- paste(html, collapse = "\n")
   html <- gsub("<ul><li>", "<ul>\n<li>", html)
   html <- gsub("</li></ul>", "</li>\n</ul>", html)
-  html <- strsplit(html, "\n")[[1]]
+  html <- if (nzchar(html)) strsplit(html, "\n")[[1]] else character()
   html <- c(paste0("<div id='", period, "'>"), paste0("<h1>", period, "</h1>"), html, "</div>")
 
   d <- tibble::tibble(period = !!period, details = if(as_html) html else txt)
@@ -288,6 +286,6 @@ decade_year_pages <- memoise::memoise(decade_year_pages)
     x <- strsplit(x, "/")[[1]]
     idx <- grep("\\.jpg", x, ignore.case = TRUE)
     if(!length(idx)) return(as.character(NA))
-    paste0("File:", x[idx])
+    paste0("File:", sub("^(File|Image):", "", x[idx[1L]], ignore.case = TRUE))
   })
 }

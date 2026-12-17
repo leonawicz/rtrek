@@ -1,9 +1,9 @@
 #' Preview Star Trek fonts
 #'
 #' This function produces a plot showing a preview of a Star Trek font from the
-#' `trekfont` package. It will return a message if any of `trekfont`, `showtext`
-#' or `ggplot2` are not installed. If `family` is missing, it will return a
-#' vector of all available font families.
+#' `trekfont` package. It will return a message if `trekfont` or `showtext`
+#' is not installed. If `family` is missing, it will return a vector of all
+#' available font families.
 #'
 #' In RStudio on Windows the font may not show in the RStudio graphics device.
 #' Try using the regular R GUI.
@@ -20,16 +20,12 @@
 #' }
 #' \dontrun{st_font("Federation")} # should be run in an interactive session
 st_font <- function(family, size = 11){
-  if(!requireNamespace("trekfont", quietly = TRUE)){
+  if(!.font_available("trekfont")){
     message("The `trekfont` package is not installed.")
     return(invisible())
   }
-  if(!requireNamespace("showtext", quietly = TRUE)){
+  if(!.font_available("showtext")){
     message("The `showtext` package must be installed to preview fonts.")
-    return(invisible())
-  }
-  if(!requireNamespace("showtext", quietly = TRUE)){
-    message("The `ggplot2` package must be installed to preview fonts.")
     return(invisible())
   }
   if(missing(family)) return(gsub("\\.ttf|\\.otf", "", trekfont::trekfonts))
@@ -58,3 +54,5 @@ st_font <- function(family, size = 11){
                       family = "stfont", size = size) +
     ggplot2::annotate("text", x = 1, y = 0.65, hjust = 1, size = size/3, label = x2, family = "stfont")
 }
+
+.font_available <- function(package) requireNamespace(package, quietly = TRUE)

@@ -21,4 +21,9 @@ Useful links:
 \author{
 \strong{Maintainer}: Matthew Leonawicz \email{rpkgs@pm.me} (\href{https://orcid.org/0000-0001-9452-2771}{ORCID})
 
+Authors:
+\itemize{
+  \item Matthew Leonawicz \email{rpkgs@pm.me} (\href{https://orcid.org/0000-0001-9452-2771}{ORCID})
+}
+
 }

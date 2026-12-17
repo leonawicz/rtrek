@@ -66,7 +66,7 @@
 #'
 #' @examples
 #' memory_alpha("portals") # show available portals
-#' \donttest{
+#' \dontrun{
 #' memory_alpha("people") # show portal categories for People portal
 #' memory_alpha("people/Klingons") # show people in Klingons subcategory
 #' memory_alpha("people/Klingons/Worf") # return terminal article content
@@ -86,9 +86,11 @@ memory_alpha <- function(endpoint){
 
 ma_portal_df <- function(portal, nodes = c("table", "span, a"), start_node_index = 1,
                          end_node_index = NULL, subgroups = FALSE, slice = NULL){
-  x <- ma_base_add(ma_portal_url(portal)) |> xml2::read_html() |> rvest::html_nodes(nodes[1])
+  x <- .mw_parse("alpha", ma_portal_url(portal))$content |> rvest::html_nodes(nodes[1])
   if(is.null(end_node_index)) end_node_index <- length(x)
-  idx <- start_node_index:end_node_index
+  idx <- seq_along(x)
+  idx <- idx[idx >= start_node_index & idx <= end_node_index]
+  if (!length(idx)) .mw_error(paste("No matching content for Memory Alpha portal:", portal))
   if(portal == "technology"){
     x <- list(rvest::html_nodes(x[idx], "span, b, a"))
   } else if(portal == "series"){
@@ -96,7 +98,7 @@ ma_portal_df <- function(portal, nodes = c("table", "span, a"), start_node_index
   } else {
     x <- purrr::map(x[idx], ~rvest::html_children(.x) |> rvest::html_nodes(nodes[2]))
   }
-  if(!is.null(slice)) x <- x[slice]
+  if (!is.null(slice)) x <- x[intersect(slice, seq_along(x))]
   x1 <- purrr::map(x, ~ma_text(.x))
   x2 <- purrr::map(x, ~ma_href(.x))
   .f <- function(x, y){
@@ -114,6 +116,7 @@ ma_portal_df <- function(portal, nodes = c("table", "span, a"), start_node_index
         tidyr::fill("group") |> dplyr::filter(!is.na(.data[["url"]]))
     ) |> dplyr::bind_rows()
   }
+  if (!nrow(d)) .mw_error(paste("No matching links for Memory Alpha portal:", portal))
   if(portal == "technology") d <- ma_portal_technology_cleanup(d)
   if(portal == "series") d <- ma_portal_series_cleanup(d)
   d
@@ -136,8 +139,11 @@ ma_portal_science <- function(nodes = c("table", "span, a"), start_node_index = 
   ma_portal_df("science", nodes, start_node_index, end_node_index, subgroups, slice)
 }
 
-ma_portal_series <- function(nodes = c("h2 .mw-headline, .media-tile .media-tile--text .bold i a, .media-tile .media-tile--text .bold a", ""), start_node_index = 1,
-                              end_node_index = NULL, subgroups = FALSE, slice = NULL){
+ma_portal_series <- function(nodes = c(
+  "h2 .mw-headline, .media-tile .media-tile--text > .font-weight-bold a[href], .media-tile .media-tile--text > .bold a[href]",
+  ""),
+  start_node_index = 1, end_node_index = NULL,
+  subgroups = FALSE, slice = NULL){
   ma_portal_df("series", nodes, start_node_index, end_node_index, subgroups, slice)
 }
 
@@ -169,23 +175,10 @@ ma_portal_technology <- function(nodes = c("h2, table", "span, b, a"), start_nod
 #' @export
 #'
 #' @examples
-#' \donttest{ma_article("Azetbur")}
+#' \dontrun{ma_article("Azetbur")}
 ma_article <- function(url, content_format = c("xml", "character"),
                        content_nodes = c("h1", "h2", "h3", "h4", "h5", "h6", "p", "b", "ul"), browse = FALSE){
-  content_format <- match.arg(content_format)
-  url <- ma_base_add(url)
-  tryCatch(
-    x <- xml2::read_html(url),
-    error = function(e) stop("Article not found.", call. = FALSE)
-  )
-  title <- rvest::html_node(x, ".page-header__title") |> ma_text()
-  cats <- ma_article_categories(x)
-  x <- rvest::html_nodes(x, "body .page__main .mw-parser-output") |> rvest::html_children()
-  aside <- ma_article_aside(x)
-  content <- x[which(rvest::html_name(x) %in% content_nodes & !grepl("<aside.*aside>", x))]
-  if(content_format == "character") content <- gsub("\\[\\]", "", ma_text(content))
-  if(browse) utils::browseURL(url)
-  dplyr::tibble(title = title, content = list(content), metadata = list(aside), categories = list(cats))
+  .mw_article("alpha", url, match.arg(content_format), content_nodes, browse, ma_article_aside)
 }
 
 #' Memory Alpha site search
@@ -206,13 +199,9 @@ ma_article <- function(url, content_format = c("xml", "character"),
 #' @export
 #'
 #' @examples
-#' \donttest{ma_search("Worf")}
+#' \dontrun{ma_search("Worf")}
 ma_search <- function(text, browse = FALSE){
-  url <- paste0(ma_base_add("Special:Search?query="), gsub("\\s+", "+", text))
-  x <- xml2::read_html(url) |> rvest::html_node(".unified-search__results")
-  x <- rvest::html_nodes(x, "li article") |> ma_text() |> strsplit("(\n|\t)+")
-  if(browse) utils::browseURL(url)
-  dplyr::tibble(title = sapply(x, "[", 1), text = sapply(x, "[", 2), url = sapply(x, "[", 3))
+  .mw_search("alpha", text, browse)
 }
 
 #' Memory Alpha images
@@ -224,9 +213,11 @@ ma_search <- function(text, browse = FALSE){
 #' file is kept, a ggplot object of the image is returned.
 #'
 #' @param url character, the short URL of the image, for example as returned by
-#' `memory_alpha()`. Must be JPG or PNG. See example.
-#' @param file character, output file name. Optional. See details.
-#' @param keep logical, if `FALSE` (default) then `file` is only temporary.
+#' `memory_alpha()`. JPEG, PNG, and WebP responses are supported.
+#' @param file character, output filename used when `keep = TRUE`.
+#' If omitted, the extension matches the downloaded format. If supplied,
+#' the file is saved at that path without converting its contents.
+#' @param keep logical, retain the downloaded file? Defaults to `FALSE`.
 #'
 #' @return a ggplot object
 #' @export
@@ -234,26 +225,5 @@ ma_search <- function(text, browse = FALSE){
 #' @examples
 #' \dontrun{ma_image("File:Gowron_attempts_to_recruit_Worf.jpg")}
 ma_image <- function(url, file, keep = FALSE){
-  url <- gsub(",", "%2C", url)
-  file0 <- gsub("^File:|,", "", url)
-  url2 <- xml2::read_html(ma_base_add(url)) |>
-    rvest::html_nodes("a img") |>
-    rvest::html_attr("src")
-  url2 <- url2[grepl("^http", url2)]
-  idx <- grep(file0, url2)
-  if(!length(idx)) stop("Source file not accessible.", call. = FALSE)
-  url2 <- url2[idx[1]]
-  url2 <- gsub("latest/scale-to-width-down/\\d+\\?", "latest?", url2)
-  if(missing(file)) file <- gsub(" ", "_", file0)
-  file <- gsub("jpeg$", "jpg", file)
-  downloader::download(url2, destfile = file, quiet = TRUE, mode = "wb")
-  is_jpg <- grepl("\\.jpg$", file)
-  x <- if(is_jpg) jpeg::readJPEG(file) else png::readPNG(file)
-  if(!keep) unlink(file, recursive = TRUE, force = TRUE)
-
-  asp <- dim(x)[1] / dim(x)[2]
-  x <- grid::rasterGrob(x, interpolate = TRUE)
-  ggplot2::ggplot(geom = "blank") +
-    ggplot2::annotation_custom(x, xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = Inf) +
-    ggplot2::theme(aspect.ratio = asp)
+  .mw_image("alpha", url, if (missing(file)) NULL else file, keep)
 }

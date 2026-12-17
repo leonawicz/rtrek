@@ -36,7 +36,7 @@
 #' @export
 #'
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' library(dplyr)
 #' stapi("character", page_count = TRUE) # check first
 #' stapi("character", page = 2) |> select(1:2)
@@ -49,12 +49,12 @@ stapi <- function(id, page = 1, uid = NULL, page_count = FALSE){
   type <- if(is.null(uid)) "/search?pageNumber=" else paste0("?uid=", uid)
   uri <- paste0("http://stapi.co/api/v1/rest/", id, type)
   if(!is.null(uid)){
-    json <- jsonlite::fromJSON(uri)
+    json <- .stapi_json(uri)
     assign("stapi", Sys.time(), envir = rtrek_api_time)
     if(is.list(json) & !is.data.frame(json) & length(json) == 1) json <- json[[1]]
     return(json)
   }
-  json0 <- jsonlite::fromJSON(paste0(uri, "0&pageSize=100"))
+  json0 <- .stapi_json(paste0(uri, "0&pageSize=100"))
   total_pages <- json0$page$totalPages
   if(page_count){
     assign("stapi", Sys.time(), envir = rtrek_api_time)
@@ -66,7 +66,7 @@ stapi <- function(id, page = 1, uid = NULL, page_count = FALSE){
     include_page1 <- 1 %in% page
     page <- page[page != 1]
     json <- lapply(page, function(x) jsonlite::flatten(
-      jsonlite::fromJSON(paste0(uri, x, "&pageSize=100"))[[3]], recursive = TRUE)
+      .stapi_json(paste0(uri, x, "&pageSize=100"))[[3]], recursive = TRUE)
     )
     if(include_page1) json <- c(list(json0), json)
     d <- dplyr::bind_rows(json)
@@ -85,9 +85,13 @@ stapi <- function(id, page = 1, uid = NULL, page_count = FALSE){
   }
   wait <- 0
   if(!is.null(rtrek_api_time[[x]])){
-    wait <- as.numeric(get(x, rtrek_api_time)) + sec - as.numeric(Sys.time())
-    if(wait > 0) Sys.sleep(wait) else wait <- 0
+    wait <- as.numeric(get(x, rtrek_api_time)) + sec - as.numeric(.rtrek_now())
+    if(wait > 0) .rtrek_sleep(wait) else wait <- 0
   }
-  assign(x, Sys.time(), envir = rtrek_api_time)
+  assign(x, .rtrek_now(), envir = rtrek_api_time)
   wait
 }
+
+.stapi_json <- function(url) jsonlite::fromJSON(url)
+.rtrek_now <- function() Sys.time()
+.rtrek_sleep <- function(seconds) Sys.sleep(seconds)

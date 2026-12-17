@@ -8,11 +8,13 @@ mb_image(url, file, keep = FALSE)
 }
 \arguments{
 \item{url}{character, the short URL of the image, for example as returned by
-\code{memory_beta()}. Must be JPG or PNG. See example.}
+\code{memory_beta()}. JPEG, PNG, and WebP responses are supported.}
 
-\item{file}{character, output file name. Optional. See details.}
+\item{file}{character, output filename used when \code{keep = TRUE}.
+If omitted, the extension matches the downloaded format. If supplied,
+the file is saved at that path without converting its contents.}
 
-\item{keep}{logical, if \code{FALSE} (default) then \code{file} is only temporary.}
+\item{keep}{logical, retain the downloaded file? Defaults to \code{FALSE}.}
 }
 \value{
 a ggplot object

@@ -38,7 +38,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rtrek</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.5.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.6.0</span>
       </span>
     </div>
 
@@ -111,11 +111,11 @@
 
 
 
-      </header><link href="rtrek_files/htmltools-fill-0.5.8.1/fill.css" rel="stylesheet">
+      </header><link href="rtrek_files/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
 <script src="rtrek_files/htmlwidgets-1.6.4/htmlwidgets.js"></script><link href="rtrek_files/leaflet-1.3.1/leaflet.css" rel="stylesheet">
 <script src="rtrek_files/leaflet-1.3.1/leaflet.js"></script><link href="rtrek_files/leafletfix-1.0.0/leafletfix.css" rel="stylesheet">
 <script src="rtrek_files/proj4-2.6.2/proj4.min.js"></script><script src="rtrek_files/Proj4Leaflet-1.0.1/proj4leaflet.js"></script><link href="rtrek_files/rstudio_leaflet-1.3.1/rstudio_leaflet.css" rel="stylesheet">
-<script src="rtrek_files/leaflet-binding-2.2.2/leaflet.js"></script><div class="row">
+<script src="rtrek_files/leaflet-binding-2.2.3/leaflet.js"></script><div class="row">
   <div class="col-md-9 contents">
     <div class="page-header toc-ignore">
       <h1 data-toc-skip>Introduction to rtrek</h1>
@@ -166,7 +166,7 @@ text mining analyses of Star Trek novels.</p>
 <p>At this time, several of the datasets are very small and are only
 included in the package in order to demonstrate some very basic examples
 and they are not particularly useful or interesting beyond this purpose.
-However, <code>rtek</code> now includes more sizable curated datasets
+However, <code>rtrek</code> now includes more sizable curated datasets
 relating the compendium of licensed, published Star Trek literature and
 multiple versions of Star Trek fictional universe historical
 timelines.</p>
@@ -332,7 +332,7 @@ link to the tile provider.</p>
 <div class="leaflet html-widget html-fill-item" id="htmlwidget-ac96cb3ee4656e2e9ec3" style="width:846.72px;height:528px;"></div>
 <script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"options":{"crs":{"crsClass":"L.CRS.Simple","code":null,"proj4def":null,"projectedBounds":null,"options":{}}},"calls":[{"method":"addTiles","args":["https://leonawicz.github.io/tiles/st1/tiles/{z}/{x}/{y}.png",null,null,{"minZoom":0,"maxZoom":18,"tileSize":256,"subdomains":"abc","errorTileUrl":"","tms":false,"noWrap":false,"zoomOffset":0,"zoomReverse":false,"opacity":1,"zIndex":1,"detectRetina":false}]},{"method":"addCircleMarkers","args":[[-73.65625,-54.4375,-105.03125,-29.34375,-62.375,-88.78125,-120.8125,-79.90625,-109.03125],[68.625,81.71875,103.4375,31.375,44.71875,41.9375,12.71875,48.53125,32.46875],20,null,null,{"interactive":true,"className":"","stroke":true,"color":"white","weight":5,"opacity":0.5,"fill":true,"fillColor":"white","fillOpacity":0.2},null,null,null,null,["Earth","Romulus","Qo'noS","Breen","Ferenginar","Cardassia","Tholia","Tzenketh","Talar"],{"interactive":false,"permanent":false,"direction":"auto","opacity":1,"offset":[0,0],"textsize":"10px","textOnly":false,"className":"","sticky":true},null]}],"setView":[[-75,108],2,[]],"limits":{"lat":[-120.8125,-29.34375],"lng":[12.71875,103.4375]}},"evals":[],"jsHooks":[]}</script><p><br></p>
 <p>The <code>stSpecies</code> dataset is just a small table that pairs
-species named with representative thumbnail avatars, mostly pulled from
+species names with representative thumbnail avatars, mostly pulled from
 the Memory Alpha website. There is nothing map-related here, but these
 are used in this <a href="https://leonawicz.github.io/rtrek/articles/sc.html">Stellar
 Cartography</a> example. It is similar to the Leaflet example above, but
@@ -411,7 +411,7 @@ chronologically in the timeline.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>         -<span style="color: #BB0000;">33</span> secondary   <span style="color: #BB0000;">NA</span>     Spock's World - Vulcan Six      Sura…       <span style="color: #BB0000;">NA</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>         -<span style="color: #BB0000;">22</span> secondary   TOS    Rihannsu 2: The Romulan Way - … Vulc…       <span style="color: #BB0000;">NA</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1,231 more rows</span></span></span></code></pre></div>
-<p>The two datasets are quite different in their focus and compliment
+<p>The two datasets are quite different in their focus and complement
 one another.</p>
 </div>
 <div class="section level3">
@@ -472,20 +472,20 @@ While it may now be erroneous in places even independent from being out
 of date, it is useful for its informative textual entries referencing
 historically significant events in Star Trek lore.</p>
 <p>In summary, these datasets have much value, but they should be used
-with the awareness that they are necessarily imperfect ans speculative,
+with the awareness that they are necessarily imperfect and speculative,
 notably outdated, and <code>tlEvents</code> in particular is less able
 to stand the test of time as the Star Trek universe moves forward with
 new publications and productions.</p>
 <p>It should also be noted that while it may be tempting to merge these
 two data frames, this is not advisable if it is important to maintain
 chronological order. It is generally safe to assume that multiple
-entries within a single year are listed in a sensible order in cases
-where it may matter, within-year entries do not have specific, unique
-within-year dates. They are ordinal only. It is not possible to merge
-entries from both tables for a specific year and know how the combined
-set of entries should be ordered- unless you already know everything
-about Star Trek, in which case please craft the ultimate timeline in a
-universal file format that can be easily digested by a computer.</p>
+entries within a single year are listed in a sensible order. Within-year
+entries do not have specific, unique within-year dates. They are ordinal
+only. It is not possible to merge entries from both tables for a
+specific year and know how the combined set of entries should be
+ordered- unless you already know everything about Star Trek, in which
+case please craft the ultimate timeline in a universal file format that
+can be easily digested by a computer.</p>
 </div>
 </div>
 <div class="section level2">
@@ -503,20 +503,17 @@ the database holdings will grow with time.</p>
 <p><em>the first public Star Trek API, accessible via REST and SOAP.
 It’s an open source project, that anyone can contribute to.</em></p>
 <p>The API is highly functional. Please do not abuse the API with
-constant requests. Their pages suggest no more than one request per
-second, but I would suggest ten seconds between successive requests. The
-default anti-DOS measures in <code>rtrek</code> limit requests to one
-per second. You can update this global <code>rtrek</code> setting with
-<code><a href="https://rdrr.io/r/base/options.html" class="external-link">options()</a></code>, e.g. <code>options(rtrek_antidos = 10)</code>
-for a minimum ten second wait between API calls to be an even better
-neighbor. <code>rtrek</code> will not permit faster requests. If set
-below one second, the option is ignored and a warning thrown when making
-any API call.</p>
+constant requests. By default, <code>rtrek</code> enforces a one-second
+minimum wait between successive <code><a href="../reference/stapi.html">stapi()</a></code> calls. Requests
+within a single multi-page search are not individually throttled. To
+increase the wait between calls, use
+<code>options(rtrek_antidos = 10)</code>, for example. Values below one
+second are ignored with a warning.</p>
 <div class="section level3">
 <h3 id="stapi-entities">STAPI entities<a class="anchor" aria-label="anchor" href="#stapi-entities"></a>
 </h3>
-<p>There a many fields, or entities, available in the API. The available
-IDs can be found in this table:</p>
+<p>There are many fields, or entities, available in the API. The
+available IDs can be found in this table:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stapiEntities</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 40 × 4</span></span></span>
@@ -558,8 +555,8 @@ specific observation.</li>
 <code>page_count = TRUE</code>. The impact on the API will be equivalent
 to only searching a single page of results. One page contains metadata
 including the total number of pages. Nothing is returned in this “safe
-mode”, but the total number of search results available is printed to
-the console.</p>
+mode”, but the total number of pages available is printed to the
+console.</p>
 <p>Searching movies only returns one page of results. However, there are
 a lot of characters in the Star Trek universe. Check the total pages
 available for character search.</p>
@@ -567,15 +564,12 @@ available for character search.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/stapi.html">stapi</a></span><span class="op">(</span><span class="st">"character"</span>, page_count <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Total pages to retrieve all results: 76</span></span></code></pre></div>
 <p>And that is with 100 results per page!</p>
-<p>The default <code>page = 1</code> only returns the first page.
-<code>page</code> can be a vector, e.g. <code>page = 1:62</code>.
-Results from multi-page searches are automatically combined into a
-single, constant data frame output. For the second call to
-<code><a href="../reference/stapi.html">stapi()</a></code>, return only page two here, which contains the
-character, Q (currently, pending future character database updates that
-may shift the indexing). In case that does change and Q is not always
-near the top of page two of the search results, the example further
-below hard-codes his unique/universal ID.</p>
+<p>The default <code>page = 1</code> returns the first page.
+<code>page</code> can be a vector, e.g. <code>page = 1:2</code>. Results
+from multi-page searches are combined into a single data frame. The
+search below shows how to request a nondefault page. The extraction
+example uses Q’s known unique ID independently of the search
+results.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/stapi.html">stapi</a></span><span class="op">(</span><span class="st">"character"</span>, page <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 100 × 24</span></span></span>
@@ -648,17 +642,11 @@ examples, see the STAPI <a href="https://leonawicz.github.io/rtrek/articles/stap
 </div>
 </div>
 <div class="section level2">
-<h2 id="pseudo-apis">Pseudo-APIs<a class="anchor" aria-label="anchor" href="#pseudo-apis"></a>
+<h2 id="memory-alpha-and-memory-beta">Memory Alpha and Memory Beta<a class="anchor" aria-label="anchor" href="#memory-alpha-and-memory-beta"></a>
 </h2>
-<p>Some functions in <code>rtrek</code> provide an API-<em>like</em>
-interface to online Star Trek-related data. Specifically, parsing data
-from the <a href="https://memory-alpha.fandom.com/wiki/Portal:Main" class="external-link">Memory Alpha</a>
-and <a href="https://memory-beta.fandom.com/wiki/Main_Page" class="external-link">Memory
-Beta</a> websites. These sites do not provide APIs. Therefore the only
-option is to read pages into R and parse the html. Behind the scenes
-this is done using the <code>xml2</code> and <code>rvest</code>
-packages, but from the user perspective it is presented as passing an
-API endpoint string to a function.</p>
+<p><code>rtrek</code> uses the MediaWiki API to retrieve content from
+Memory Alpha and Memory Beta. Some functions parse rendered HTML
+returned by the API.</p>
 <p><code>memory_alpha</code> and <code>memory_beta</code>, as well as
 several other related functions, are available in <code>rtrek</code>.
 These functions access data from Memory Alpha and Memory Beta. For
@@ -726,7 +714,7 @@ by particular authors with a favored style or focus.</p>
 
 <div class="pkgdown">
   <p></p>
-<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.2.</p>
+<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
       </footer>

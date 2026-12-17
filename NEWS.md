@@ -1,3 +1,8 @@
+# rtrek 0.6.0
+
+* Updated to use MediaWiki API.
+* Updated tests and documentation.
+
 # rtrek 0.5.2
 
 * Fixed bug in to MA series portal retrieval.

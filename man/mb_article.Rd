@@ -33,5 +33,5 @@ Read Memory Beta article content and metadata.
 Article content is returned in a nested, tidy data frame.
 }
 \examples{
-\donttest{mb_article("Azetbur")}
+\dontrun{mb_article("Azetbur")}
 }

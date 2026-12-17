@@ -35,7 +35,7 @@ x <- mutate(stBooks, date = decimal_date(as.Date(date)), nword = nword / 1000) %
 arrange(x, nword)
 ```
 
-Create a plot, separating each series in a different panel rather than using color to differentiate them.
+Create a plot, using color to distinguish the series in the same panel.
 
 ```{r ex1_plot}
 clrs <- c("cornflowerblue", "orange", "purple")
@@ -54,7 +54,7 @@ Look at the marginal change through time in average word count (pool all three s
 summary(lm(nword ~ date, data = x))
 ```
 
-There is about a 40% increase in average word count per novel across the three series from the the first TNG novel in 1987 through 2017. In the case of the Voyager novels, however, the average word count approximately doubles and does so over a short production run. It is worth noting that as word count has trended upward noticeably, novels from these series have also been published less frequently. If you have read many of these book in paperback form, both the oldest and the more recent ones, this should not be a surprising result. Many of the newer releases have notably more pages and smaller font than the novels from the earlier years.
+The pooled model estimates the change in average word count per novel from the first TNG novel in 1987 through 2017. The separate fitted lines show how the trends differ by series. If you have read many of these books in paperback form, both the oldest and the more recent ones, the upward trends may not be surprising. Some newer releases have more pages and smaller type than novels from the earlier years.
 
 In this next example, consider all books from all series available in `stBooks`, with the exception of Omnibus editions and those falling into the reference category. This example looks at cumulative total word count over time for all the selected books. For plot labeling purposes, this time divide the word count by one million.
 
@@ -93,7 +93,7 @@ Finally, create the plot.
 brks <- c(1967, seq(1970, 2015, by = 5), 2018)
 
 ggplot(x, aes(date, total_words)) + 
-  geom_step(size = 1, color = "gray30") +
+  geom_step(linewidth = 1, color = "gray30") +
   geom_point(data = series, shape = 21, fill = "#FF3030", size = 3) + 
   geom_label_repel(data = series, aes(label = series), color = "white", fill = "#FF3030CC", 
                    segment.color = "black", fontface = "bold", label.size = NA) +

@@ -1,53 +1,85 @@
-unavail <- "Internet resources currently unavailable."
+test_that("STAPI counts pages, combines results and extracts a UID", {
+  requests <- character()
+  local_mocked_bindings(
+    rtrek_api_time = new.env(parent = emptyenv()),
+    .antidos = function(...) invisible(0),
+    .stapi_json = function(url) {
+      requests <<- c(requests, url)
+      if (grepl("?uid=", url, fixed = TRUE)) {
+        return(list(character = list(uid = "CH-FIXTURE", name = "Q")))
+      }
+      page <- as.integer(sub(".*pageNumber=([0-9]+).*", "\\1", url))
+      list(
+        page = list(totalPages = 5L),
+        sort = list(),
+        characters = data.frame(
+          uid = paste0("CH-", page),
+          profile = I(data.frame(name = paste("Character", page)))
+        )
+      )
+    },
+    .package = "rtrek"
+  )
 
-library(dplyr)
-qid <- "CHMA0000025118"
+  expect_output(
+    count <- stapi("character", page_count = TRUE),
+    "Total pages to retrieve all results: 5", fixed = TRUE
+  )
+  expect_null(count)
+  expect_length(requests, 1L)
 
-test_that("stapi returns as expected", {
-  skip_on_cran()
-  expect_is(stapi("character", page_count = TRUE), "NULL")
+  first <- stapi("character")
+  expect_s3_class(first, "tbl_df")
+  expect_identical(first$uid, "CH-0")
+  expect_identical(first$profile.name, "Character 0")
 
-  d <- stapi("character", page = 2)
-  d2 <- stapi("character", page = c(2, 4))
-  d3 <- stapi("character", page = 1)
-  d4 <- stapi("character", page = 1:2)
-  dl <- list(d, d2, d3, d4)
-  for(i in dl) expect_is(i, "tbl_df")
-  for(i in seq_along(dl)) expect_equal(nrow(dl[[i]]), c(100, 200, 100, 200)[i])
+  expect_identical(stapi("character", page = 2)$uid, "CH-2")
+  expect_identical(stapi("character", page = c(2, 4))$uid, c("CH-2", "CH-4"))
+  expect_identical(stapi("character", page = 1:2)$uid, c("CH-0", "CH-2"))
+  expect_identical(
+    stapi("character", uid = "CH-FIXTURE"),
+    list(uid = "CH-FIXTURE", name = "Q")
+  )
 
-  Q <- stapi("character", uid = qid)
-  expect_is(Q, "list")
-  expect_equal(Q$name, "Q")
-
-  expect_error(stapi("a"), "Invalid `id`.")
-
-  expect_is(stapiEntities, "tbl_df")
-  expect_is(attr(stapiEntities, "ignored columns"), "character")
+  n <- length(requests)
+  expect_error(stapi("not-an-entity"), "Invalid `id`.", fixed = TRUE)
+  expect_length(requests, n)
 })
 
-test_that("rtrek_antidos option is set on load and checked", {
-  skip_on_cran()
-  expect_equal(getOption("rtrek_antidos"), 1)
-  options(rtrek_antidos = 0)
-  wrn <- "`rtrek_antidos` setting in `options` is less than one and will be ignored.\n"
-  expect_warning(stapi("character", page = 2), wrn)
-  options(rtrek_antidos = 5) # trigger Sys.sleep
-  x <- lapply(1:2, function(x) stapi("character", uid = qid))
-  expect_identical(x[[1]], x[[2]])
-  options(rtrek_antidos = 1)
+test_that("the request throttle enforces its interval without real sleeping", {
+  time <- as.POSIXct("2020-01-01", tz = "UTC")
+  slept <- numeric()
+  local_mocked_bindings(
+    rtrek_api_time = new.env(parent = emptyenv()),
+    .rtrek_now = function() time,
+    .rtrek_sleep = function(seconds) {
+      slept <<- c(slept, seconds)
+      time <<- time + seconds
+    },
+    .package = "rtrek"
+  )
+
+  withr::local_options(list(rtrek_antidos = 0))
+  expect_warning(.antidos("stapi"), "less than one", fixed = TRUE)
+  expect_length(slept, 0L)
+
+  options(rtrek_antidos = 5)
+  expect_equal(.antidos("stapi"), 5)
+  expect_equal(slept, 5)
+  expect_equal(.antidos("mediawiki_alpha"), 0)
+  time <- time + 10
+  expect_equal(.antidos("stapi"), 0)
+  expect_equal(slept, 5)
 })
 
-# local testing only
-test_that("STAPI entity information has not substantially changed", {
-  # always skip this test in remote testing
-  skip_on_appveyor()
-  skip_on_travis()
-  skip_on_cran()
+test_that("startup preserves an existing throttle option", {
+  withr::local_options(list(rtrek_antidos = 10))
+  on_load <- getFromNamespace(".onLoad", "rtrek")
 
-  # comment out this line to run local test; does not need to be run every time
-  skip("This test is only run locally and does not need to be run often.")
+  on_load(NULL, "rtrek")
+  expect_identical(getOption("rtrek_antidos"), 10)
 
-  x <- lapply(stapiEntities$id, stapi)
-  expect_true(all(sapply(x, function(x) class(x)[1] == "tbl_df")))
-  expect_true(all(sapply(x, function(x) "uid" %in% names(x))))
+  options(rtrek_antidos = NULL)
+  on_load(NULL, "rtrek")
+  expect_identical(getOption("rtrek_antidos"), 1)
 })

@@ -26,7 +26,7 @@ info_colors <- c("rgba(45, 45, 45, 0.9)", "#888888", "#ffffff")
 ids <- c("galaxy1", "galaxy2")
 
 eq_popup <- function(x, y){
-  logo <- y$avatar[match(y$species, x$species)]
+  logo <- y$avatar[match(x$species, y$species)]
   logo <- paste0("<img src=\"", logo, "\" style=\"float:right;max-height:250px\"/>")
   info <- paste0("<div style=\"width:500px;height:270px;\">", logo, strong("Identification: "), x$loc, "<br/>", 
                  strong("Geopolitical domain: "), x$zone, "<br/>", strong("Primary species: "), x$species,
@@ -42,7 +42,9 @@ label_opts <- list(
   "border-size" = "10px", "border-radius" = "4px")
 
 img_style <- "position:absolute; top:10px; right:10px; height:100px; width:65px; padding:5px; z-index:500; background-color:rgba(255, 185, 15, 0.75); border-radius: 4px;"
-sf_logo <- "C:/github/rtrek/data-raw/images/stlogo-white.png"
+logo_paths <- file.path(c("data-raw", "../data-raw"), "images", "stlogo-white.png")
+sf_logo <- logo_paths[file.exists(logo_paths)][1L]
+if (is.na(sf_logo)) stop("Cannot find data-raw/images/stlogo-white.png.")
 ```
 
 ## Homeworlds

@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rtrek</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.5.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.6.0</span>
       </span>
     </div>
 
@@ -147,59 +147,13 @@ secondary and more limited.</p>
 
     <div id="ref-examples">
     <h2>Examples</h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Attaching package: 'dplyr'</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> The following objects are masked from 'package:stats':</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>     filter, lag</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> The following objects are masked from 'package:base':</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>     intersect, setdiff, setequal, union</span>
 <span class="r-in"><span><span class="fu">stapi</span><span class="op">(</span><span class="st">"character"</span>, page_count <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="co"># check first</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Total pages to retrieve all results: 76 </span>
 <span class="r-in"><span><span class="fu">stapi</span><span class="op">(</span><span class="st">"character"</span>, page <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 100 × 2</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    uid            name              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> CHMA0000051779 Alex Smutko       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> CHMA0000020014 Alexana Devos     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> CHMA0000039688 Alexander         </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> CHMA0000206312 Alexander         </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> CHMA0000213058 Alexander         </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> CHMA0000189986 Alexander Courage </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> CHMA0000069404 Alexander Hamilton</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> CHMA0000176430 Alexander Marcus  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> CHMA0000174627 Alexander Marcus  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> CHMA0000007635 Alexander Rozhenko</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 90 more rows</span></span>
 <span class="r-in"><span><span class="va">Q</span> <span class="op">&lt;-</span> <span class="fu">stapi</span><span class="op">(</span><span class="st">"character"</span>, uid <span class="op">=</span> <span class="st">"CHMA0000025118"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">Q</span><span class="op">$</span><span class="va">episodes</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">uid</span>, <span class="va">title</span>, <span class="va">stardateFrom</span>, <span class="va">stardateTo</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               uid                 title stardateFrom stardateTo</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  EPMA0000259941               Veritas           NA         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  EPMA0000000651              Tapestry           NA         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  EPMA0000000500            Hide And Q      41590.5    41590.5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  EPMA0000277408        The Star Gazer           NA         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  EPMA0000280052              Farewell           NA         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  EPMA0000279099            Two of One           NA         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7  EPMA0000278606               Watcher           NA         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  EPMA0000001510    The Q and the Grey      50384.2    50392.7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  EPMA0000001413                True Q      46192.3    46192.3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 EPMA0000000845                Q-Less      46531.2    46531.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11 EPMA0000001329                 Q Who      42761.3    42761.3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12 EPMA0000278900    Fly Me to the Moon           NA         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13 EPMA0000000483 Encounter at Farpoint      41153.7    41153.7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14 EPMA0000001458    All Good Things...      47988.0    47988.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15 EPMA0000162588            Death Wish      49301.2    49301.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16 EPMA0000289337   The Last Generation           NA         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17 EPMA0000001347                Deja Q      43539.1    43539.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18 EPMA0000277535               Penance           NA         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19 EPMA0000278226          Assimilation           NA         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20 EPMA0000279450                 Mercy           NA         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21 EPMA0000001619                    Q2      54704.5    54704.5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22 EPMA0000001377                  Qpid      44741.9    44741.9</span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </div>
@@ -214,7 +168,7 @@ secondary and more limited.</p>
 </div>
 
 <div class="pkgdown">
-  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.2.</p>
+  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
       </footer></div>

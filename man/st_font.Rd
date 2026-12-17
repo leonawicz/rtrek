@@ -16,9 +16,9 @@ a character vector, or a plot side effect. See details.
 }
 \description{
 This function produces a plot showing a preview of a Star Trek font from the
-\code{trekfont} package. It will return a message if any of \code{trekfont}, \code{showtext}
-or \code{ggplot2} are not installed. If \code{family} is missing, it will return a
-vector of all available font families.
+\code{trekfont} package. It will return a message if \code{trekfont} or \code{showtext}
+is not installed. If \code{family} is missing, it will return a vector of all
+available font families.
 }
 \details{
 In RStudio on Windows the font may not show in the RStudio graphics device.

@@ -38,7 +38,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rtrek</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.5.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.6.0</span>
       </span>
     </div>
 
@@ -127,16 +127,11 @@
 <p>The <code>rtrek</code> package includes some Star Trek datasets, but
 much more data is available outside the package. You can access other
 Star Trek data through various APIs.</p>
-<p>Technically, there is only one formal API: the Star Trek API (STAPI).
-<code>rtrek</code> has functions to assist with making calls to this API
-in order to access specific data. See the STAPI <a href="https://leonawicz.github.io/rtrek/articles/stapi.html">vignette</a>
-for details.</p>
+<p>For details on using the Star Trek API (STAPI), see the STAPI <a href="https://leonawicz.github.io/rtrek/articles/stapi.html">vignette</a>.</p>
 <p>The focus of this vignette is on accessing data from Memory Alpha.
-<code>rtrek</code> interfaces with and extracts information from the <a href="https://memory-alpha.fandom.com/wiki/Portal:Main" class="external-link">Memory Alpha</a>
-and <a href="https://memory-beta.fandom.com/wiki/Main_Page" class="external-link">Memory
-Beta</a> websites. Neither of these sites actually expose an API, but
-functions in <code>rtrek</code> with querying these websites in an
-API-like manner. For working with Memory Beta content, see the
+<code>rtrek</code> uses the MediaWiki API to retrieve content from
+Memory Alpha and Memory Beta. Some functions parse rendered HTML
+returned by the API. For working with Memory Beta content, see the
 respective <a href="https://leonawicz.github.io/rtrek/articles/memory-beta.html">vignette</a>.</p>
 <div class="section level2">
 <h2 id="the-rtrek-memory-alpha-api">The rtrek Memory Alpha API<a class="anchor" aria-label="anchor" href="#the-rtrek-memory-alpha-api"></a>
@@ -155,10 +150,8 @@ data scientist would love to conveniently encounter. Memory Alpha is a
 wiki and can be thought of as similar to an encyclopedia. The bulk of
 its pages consist of articles. While some of these may have interesting
 html tables contained within, the site largely offers textual data.</p>
-<p>Since Memory Alpha does not offer an API, the API-like interfacing
-provided by <code>rtrek</code> is just a collection of wrappers around
-web page scraping. In terms of what the relevant functions bring back
-from Memory Alpha, there are real limitations on the level of generality
+<p>The API provides access to wiki content, but it does not make article
+structure uniform. There are real limitations on the level of generality
 and quality of formatting that can be achieved across such a massive and
 diverse collection of articles.</p>
 </div>
@@ -171,13 +164,13 @@ and pass it <code>portals</code> as the API endpoint.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/memory_alpha.html">memory_alpha</a></span><span class="op">(</span><span class="st">"portals"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 2</span></span></span>
-<span><span class="co">#&gt;   id         url                       </span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> alternate  Portal:Alternate_Reality  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> people     Portal:People             </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> science    Portal:Science            </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> series     Portal:TV_and_films       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> society    Portal:Society_and_Culture</span></span>
+<span><span class="co">#&gt;   id         url                            </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> alternate  Portal:Narada_incursion_reality</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> people     Portal:People                  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> science    Portal:Science                 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> series     Portal:TV_and_films            </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> society    Portal:Society_and_Culture     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> technology Portal:Technology</span></span></code></pre></div>
 <p>The data frame returned provides each portal ID and respective “short
 URL”. These relative URLs are given in order to reduce verbosity and
@@ -217,11 +210,9 @@ column. This is only to provide meaningful context for the values in the
 <code>id</code> column if relevant for a given portal;
 <code>group</code> is not used for anything and the user can ignore
 it.</p>
-<p>The above call does involve reaching out to Memory Alpha. While the
-portals are stable, it is expected that content within is regularly
-updated. Remember that this is not a real API. Since one is not
-available, what is really going on behind the scenes is the use of
-<code>xml2</code> and <code>rvest</code> for web page harvesting.</p>
+<p>The above call uses the MediaWiki API to retrieve content from Memory
+Alpha. The content within a portal can change as the wiki is
+updated.</p>
 <p>Some portals have terminal endpoints - in Memory Alpha these are the
 written articles - at the top level, but typically the top level results
 for a portal are categories. You can always differentiate categories
@@ -231,28 +222,28 @@ in the former case.</p>
 <code>id</code> values, separated by a forward slash <code>/</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/memory_alpha.html">memory_alpha</a></span><span class="op">(</span><span class="st">"people/Klingons"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 250 × 2</span></span></span>
-<span><span class="co">#&gt;    Klingons                       url                                    </span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> Memory Alpha images (Klingons) Category:Memory_Alpha_images_(Klingons)</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> Amar                           Amar                                   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> Antaak                         Antaak                                 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> A'trom                         A%27trom                               </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> Atul                           Atul                                   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> Augments                       Category:Augments                      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> Azetbur                        Azetbur                                </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> Ba'el                          Ba%27el                                </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> Ba'ktor                        Ba%27ktor                              </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> Barak-Kadan                    Barak-Kadan                            </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 240 more rows</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 268 × 2</span></span></span>
+<span><span class="co">#&gt;    Klingons    url        </span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> Amar        Amar       </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> Antaak      Antaak     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> Asmaret     Asmaret    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> A'trom      A'trom     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> Atul        Atul       </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> Azetbur     Azetbur    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> Ba'el       Ba'el      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> Ba'ktor     Ba'ktor    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> Barak-Kadan Barak-Kadan</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> Bar'el      Bar'el     </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 258 more rows</span></span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/memory_alpha.html">memory_alpha</a></span><span class="op">(</span><span class="st">"people/Klingons/Worf"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
-<span><span class="co">#&gt;   title content    metadata          categories       </span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>           </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Worf  <span style="color: #949494;">&lt;xml_ndst&gt;</span> <span style="color: #949494;">&lt;tibble [1 × 16]&gt;</span> <span style="color: #949494;">&lt;tibble [15 × 2]&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt;   title content    metadata categories       </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>           </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Worf  <span style="color: #949494;">&lt;xml_ndst&gt;</span> <span style="color: #949494;">&lt;NULL&gt;</span>   <span style="color: #949494;">&lt;tibble [15 × 2]&gt;</span></span></span></code></pre></div>
 <p>Note the change in the structure of the final output, which is an
-article. This is the end of this particular road The result is still a
+article. This is the end of this particular road. The result is still a
 data frame, but now has only one row, the article.</p>
 <p>The columns include a text <code>title</code> and three nested
 datasets. <code>content</code> contains an <code>xml_nodeset</code>
@@ -269,68 +260,67 @@ which the article topic falls under and their respective URLs.</p>
 <div class="section level2">
 <h2 id="articles">Articles<a class="anchor" aria-label="anchor" href="#articles"></a>
 </h2>
-<p>If you already know the article <code>id</code>, You can obtain an
-article directly using <code><a href="../reference/ma_article.html">ma_article()</a></code> instead of going
-through an endpoint with <code><a href="../reference/memory_alpha.html">memory_alpha()</a></code> that terminates in
-the same <code>id</code>. This also offers additional options to control
-what tags are included in the returned result and whether that result is
-the original <code>xml_nodeset</code> object or a character vector of
-only the extracted text. In either case, work is left to the user to do
-what they intend such as text analysis.</p>
+<p>If you already know the article’s short URL, you can obtain it
+directly using <code><a href="../reference/ma_article.html">ma_article()</a></code> instead of going through a
+nested endpoint with <code><a href="../reference/memory_alpha.html">memory_alpha()</a></code>. This also offers
+additional options to control what tags are included in the returned
+result and whether that result is an <code>xml_nodeset</code> object or
+a character vector of only the extracted text. In either case, work is
+left to the user to do what they intend, such as text analysis.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">worf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ma_article.html">ma_article</a></span><span class="op">(</span><span class="st">"Worf"</span>, content_format <span class="op">=</span> <span class="st">"character"</span>, content_nodes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"h2"</span>, <span class="st">"h3"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">worf</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
-<span><span class="co">#&gt;   title content    metadata          categories       </span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>           </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Worf  <span style="color: #949494;">&lt;chr [34]&gt;</span> <span style="color: #949494;">&lt;tibble [1 × 16]&gt;</span> <span style="color: #949494;">&lt;tibble [15 × 2]&gt;</span></span></span>
+<span><span class="co">#&gt;   title content    metadata categories       </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>           </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Worf  <span style="color: #949494;">&lt;chr [35]&gt;</span> <span style="color: #949494;">&lt;NULL&gt;</span>   <span style="color: #949494;">&lt;tibble [15 × 2]&gt;</span></span></span>
 <span><span class="va">worf</span><span class="op">$</span><span class="va">content</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="co"># Worf article section headings</span></span>
 <span><span class="co">#&gt;  [1] "Early life"                          "The Rozhenkos"                      </span></span>
 <span><span class="co">#&gt;  [3] "Coming of age"                       "Starfleet career"                   </span></span>
 <span><span class="co">#&gt;  [5] "Service aboard the USS Enterprise-D" "Service on Deep Space 9"            </span></span>
 <span><span class="co">#&gt;  [7] "Service aboard the USS Enterprise-E" "Other adventures"                   </span></span>
-<span><span class="co">#&gt;  [9] "Later career"                        "Personality"                        </span></span>
-<span><span class="co">#&gt; [11] "Physicality"                         "As a warrior"                       </span></span>
-<span><span class="co">#&gt; [13] "Ailments and injuries"               "Family"                             </span></span>
-<span><span class="co">#&gt; [15] "K'Ehleyr"                            "Alexander"                          </span></span>
-<span><span class="co">#&gt; [17] "Jeremy Aster"                        "Jadzia Dax"                         </span></span>
-<span><span class="co">#&gt; [19] "Kurn"                                "Nikolai Rozhenko"                   </span></span>
-<span><span class="co">#&gt; [21] "Martok"                              "Friendships"                        </span></span>
-<span><span class="co">#&gt; [23] "The crew of the Enterprise"          "Deep Space 9 companions"            </span></span>
-<span><span class="co">#&gt; [25] "Alternate realities and timelines"   "Holograms"                          </span></span>
-<span><span class="co">#&gt; [27] "Memorable quotes"                    "Chronology"                         </span></span>
-<span><span class="co">#&gt; [29] "Appendices"                          "See also"                           </span></span>
-<span><span class="co">#&gt; [31] "Appearances"                         "Background information"             </span></span>
-<span><span class="co">#&gt; [33] "Apocrypha"                           "External links"</span></span></code></pre></div>
+<span><span class="co">#&gt;  [9] "Later career"                        "Legacy"                             </span></span>
+<span><span class="co">#&gt; [11] "Personality"                         "Physicality"                        </span></span>
+<span><span class="co">#&gt; [13] "As a warrior"                        "Ailments and injuries"              </span></span>
+<span><span class="co">#&gt; [15] "Family"                              "K'Ehleyr"                           </span></span>
+<span><span class="co">#&gt; [17] "Alexander"                           "Jeremy Aster"                       </span></span>
+<span><span class="co">#&gt; [19] "Jadzia Dax"                          "Kurn"                               </span></span>
+<span><span class="co">#&gt; [21] "Nikolai Rozhenko"                    "Martok"                             </span></span>
+<span><span class="co">#&gt; [23] "Friendships"                         "The crew of the Enterprise"         </span></span>
+<span><span class="co">#&gt; [25] "Deep Space 9 companions"             "Alternate realities and timelines"  </span></span>
+<span><span class="co">#&gt; [27] "Holograms"                           "Memorable quotes"                   </span></span>
+<span><span class="co">#&gt; [29] "Chronology"                          "Appendices"                         </span></span>
+<span><span class="co">#&gt; [31] "See also"                            "Appearances"                        </span></span>
+<span><span class="co">#&gt; [33] "Background information"              "Apocrypha"                          </span></span>
+<span><span class="co">#&gt; [35] "External links"</span></span></code></pre></div>
 <p>If <code>browse = TRUE</code> the article page also launches in the
 browser.</p>
 </div>
 <div class="section level2">
 <h2 id="images">Images<a class="anchor" aria-label="anchor" href="#images"></a>
 </h2>
-<p>Full resolution source images can be downloaded and imported into R
-using <code><a href="../reference/ma_image.html">ma_image()</a></code> if you know the short URL. The easiest way
-to find URLs is by using a Memory Alpha portal. In the example below,
-the Memory Alpha images category under Klingons is selected. Look for a
-picture that includes Worf but also Data.</p>
+<p>Images can be downloaded and imported into R using
+<code><a href="../reference/ma_image.html">ma_image()</a></code> if you know the short URL. A Memory Alpha portal
+is one way to find these URLs. In the example below, look for an image
+of Worf and Data in the images category under Klingons.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="va">klingons</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/memory_alpha.html">memory_alpha</a></span><span class="op">(</span><span class="st">"people/Klingons/Memory Alpha images (Klingons)"</span><span class="op">)</span></span>
 <span><span class="va">klingons</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1,388 × 2</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1,442 × 2</span></span></span>
 <span><span class="co">#&gt;    `Memory Alpha images (Klingons)`             url                             </span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                           </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> Memory Alpha images (Klingon holograms)      Category:Memory_Alpha_images_(K…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> Age of ascension pain sticks.jpg             File:Age_of_ascension_pain_stic…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> Ajilon Prime Klingon 1.jpg                   File:Ajilon_Prime_Klingon_1.jpg </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> Ajilon Prime Klingon 2.jpg                   File:Ajilon_Prime_Klingon_2.jpg </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> Ajilon Prime Klingons.jpg                    File:Ajilon_Prime_Klingons.jpg  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> Alexander Rozhenko as a deputy.jpg           File:Alexander_Rozhenko_as_a_de…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> Alexander Rozhenko at Kot'baval Festival.jpg File:Alexander_Rozhenko_at_Kot%…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> Alexander Rozhenko, 2367.jpg                 File:Alexander_Rozhenko,_2367.j…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> Alexander Rozhenko, 2370.jpg                 File:Alexander_Rozhenko,_2370.j…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> Alexander Rozhenko, 2374.jpg                 File:Alexander_Rozhenko,_2374.j…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1,378 more rows</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> Academy PT uniform 3195.jpg                  File:Academy_PT_uniform_3195.jpg</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> Age of ascension pain sticks.jpg             File:Age_of_ascension_pain_stic…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> Ajilon Prime Klingon 1.jpg                   File:Ajilon_Prime_Klingon_1.jpg </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> Ajilon Prime Klingon 2.jpg                   File:Ajilon_Prime_Klingon_2.jpg </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> Ajilon Prime Klingons.jpg                    File:Ajilon_Prime_Klingons.jpg  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> Alexander Rozhenko as a deputy.jpg           File:Alexander_Rozhenko_as_a_de…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> Alexander Rozhenko at Kot'baval Festival.jpg File:Alexander_Rozhenko_at_Kot'…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> Alexander Rozhenko, 2367.jpg                 File:Alexander_Rozhenko,_2367.j…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> Alexander Rozhenko, 2370.jpg                 File:Alexander_Rozhenko,_2370.j…</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1,432 more rows</span></span></span>
 <span></span>
 <span><span class="va">worf_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">klingons</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"Worf"</span>, <span class="va">url</span><span class="op">)</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"Data"</span>, <span class="va">url</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">worf_data</span></span>
@@ -348,95 +338,77 @@ picture that includes Worf but also Data.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> Wesley Crusher, Worf, and Data, quantum reality.jpg              File:Wesley…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> Worf carries Data through portal.jpg                             File:Worf_c…</span></span></code></pre></div>
 <p><em>Qapla’</em>! This provides several results.</p>
-<p>Technically, this is not the url to an image file. It is a url that
-redirects you to some other seemingly random article on the website that
-happens to include the image in it. This is not necessarily a unique
-instance of the image, nor is there any consistency in what portal or
-type of article it takes you to. <code><a href="../reference/memory_alpha.html">memory_alpha()</a></code>, and
-<code><a href="../reference/ma_article.html">ma_article()</a></code> using the short form url, provide the article
-content associated with the “file” url. See <code><a href="../reference/ma_image.html">ma_image()</a></code>
-below for viewing the actual image.</p>
+<p>A short URL starting with <code>File:</code> identifies a wiki file
+page, not the downloadable image itself. <code><a href="../reference/memory_alpha.html">memory_alpha()</a></code> and
+<code><a href="../reference/ma_article.html">ma_article()</a></code> return content associated with the file page.
+Use <code><a href="../reference/ma_image.html">ma_image()</a></code> to download and view the image.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/memory_alpha.html">memory_alpha</a></span><span class="op">(</span><span class="st">"people/Klingons/Memory Alpha images (Klingons)/Data tries talking to Worf.jpg"</span><span class="op">)</span></span>
 <span><span class="va">x</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
-<span><span class="co">#&gt;   title                       content    metadata categories      </span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                       <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> The Icarus Factor (episode) <span style="color: #949494;">&lt;xml_ndst&gt;</span> <span style="color: #949494;">&lt;NULL&gt;</span>   <span style="color: #949494;">&lt;tibble [1 × 2]&gt;</span></span></span>
+<span><span class="co">#&gt;   title                               content    metadata categories      </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                               <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> File:Data tries talking to Worf.jpg <span style="color: #949494;">&lt;xml_ndst&gt;</span> <span style="color: #949494;">&lt;NULL&gt;</span>   <span style="color: #949494;">&lt;tibble [2 × 2]&gt;</span></span></span>
 <span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ma_article.html">ma_article</a></span><span class="op">(</span><span class="st">"File:Data_tries_talking_to_Worf.jpg"</span><span class="op">)</span></span>
 <span><span class="va">x</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
-<span><span class="co">#&gt;   title                       content    metadata categories      </span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                       <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> The Icarus Factor (episode) <span style="color: #949494;">&lt;xml_ndst&gt;</span> <span style="color: #949494;">&lt;NULL&gt;</span>   <span style="color: #949494;">&lt;tibble [1 × 2]&gt;</span></span></span>
+<span><span class="co">#&gt;   title                               content    metadata categories      </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                               <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> File:Data tries talking to Worf.jpg <span style="color: #949494;">&lt;xml_ndst&gt;</span> <span style="color: #949494;">&lt;NULL&gt;</span>   <span style="color: #949494;">&lt;tibble [2 × 2]&gt;</span></span></span>
 <span></span>
 <span><span class="va">x</span><span class="op">$</span><span class="va">categories</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 2</span></span></span>
-<span><span class="co">#&gt;   categories   url                  </span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> TNG episodes Category:TNG_episodes</span></span></code></pre></div>
-<p>The likely intent is to obtain an image file after browsing the web
-pages that list images files. Even if you are interactively browsing the
-website, you have to click several times and scroll through additional
-articles before you can actually view the image file that was initially
-presented to you as a clickable link. This is a frustrating user
-experience and confusing design. If you have a file name you want to
-view, just use <code><a href="../reference/ma_image.html">ma_image()</a></code> for this. It returns a ggplot
-object of the image file rather than an associated article.</p>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 2</span></span></span>
+<span><span class="co">#&gt;   categories                     url                                    </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Memory Alpha images (androids) Category:Memory_Alpha_images_(androids)</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Memory Alpha images (Klingons) Category:Memory_Alpha_images_(Klingons)</span></span></code></pre></div>
+<p><code><a href="../reference/ma_image.html">ma_image()</a></code> returns a ggplot object of the downloaded
+image. JPEG, PNG, and WebP responses are supported. The downloaded
+format and resolution are not necessarily those of the original
+file.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ma_image.html">ma_image</a></span><span class="op">(</span><span class="st">"File:Data_tries_talking_to_Worf.jpg"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="memory-alpha_files/figure-html/ma_image3-1.png" width="700"></p>
-<p><code><a href="../reference/ma_image.html">ma_image()</a></code> can take the additional arguments,
-<code>keep = TRUE</code> to retain the downloaded image file, and
-<code>file</code> to specify the output filename if you do not want it
-to be derived from the short URL. If you need more control over the
-plot, set <code>keep = TRUE</code> and then load the image file into R
-directly to plot separately as needed.</p>
+<p><img src="memory-alpha_files/figure-html/ma_image3-1.png" class="r-plt" alt="" width="700"></p>
+<p>Set <code>keep = TRUE</code> to retain the downloaded image file. If
+<code>file</code> is omitted, <code><a href="../reference/ma_image.html">ma_image()</a></code> derives the name
+from the short URL and uses an extension that matches the downloaded
+format. If you supply <code>file</code>, the image is saved at that path
+without conversion. You can then load the saved image into R to plot it
+separately as needed.</p>
 </div>
 <div class="section level2">
 <h2 id="search">Search<a class="anchor" aria-label="anchor" href="#search"></a>
 </h2>
 <p>You can perform a Memory Alpha site search using
-<code><a href="../reference/ma_search.html">ma_search()</a></code>. This returns a data frame of search results
-content, including title, truncated text preview, and short URL for the
-first page of search results.</p>
-<p>It does not recursively collate search results through subsequent
-pages of results. There could be an unexpectedly high number of pages of
-results depending on the search query. Since the general nature of this
-search feature seems relatively casual anyway, it aims only to provide a
-first page preview. As with <code><a href="../reference/ma_article.html">ma_article()</a></code>, setting
+<code><a href="../reference/ma_search.html">ma_search()</a></code>. This returns a data frame with the title,
+truncated text preview, and short URL for up to ten results from the
+MediaWiki API.</p>
+<p>The results and their order may differ from those shown by the
+website. As with <code><a href="../reference/ma_article.html">ma_article()</a></code>, setting
 <code>browse = TRUE</code> opens the page in the browser.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ma_search.html">ma_search</a></span><span class="op">(</span><span class="st">"Guinan"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 25 × 3</span></span></span>
-<span><span class="co">#&gt;    title                                                       text        url  </span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                                       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> Guinan                                                      <span style="color: #949494;">"</span>(covers i… http…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> Guinan: Intergalactic Woman of Mystery (and Hats) (podcast) <span style="color: #949494;">"</span>(written … http…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> Guinan Revisited (podcast)                                  <span style="color: #949494;">"</span>(written … http…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> Francis Guinan                                              <span style="color: #949494;">"</span>(written … http…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> Unnamed El-Aurians                                          <span style="color: #949494;">"</span>The follo… http…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> Unnamed individuals (unknown era)                           <span style="color: #949494;">"</span>List of u… http…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> Q                                                           <span style="color: #949494;">"</span>For addit… http…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> Borg                                                        <span style="color: #949494;">"</span>(covers i… http…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> USS Enterprise (NCC-1701-D)                                 <span style="color: #949494;">"</span>(covers i… http…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> Jean-Luc Picard                                             <span style="color: #949494;">"</span>(covers i… http…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 15 more rows</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 × 3</span></span></span>
+<span><span class="co">#&gt;    title                                                       text  url        </span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                                       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> Guinan                                                      <span style="color: #949494;">""</span>    Guinan     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> El-Aurian                                                   <span style="color: #949494;">""</span>    El-Aurian  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> Francis Guinan                                              <span style="color: #949494;">""</span>    Francis_Gu…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> Unnamed El-Aurians                                          <span style="color: #949494;">""</span>    Unnamed_El…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> Guinan Revisited (podcast)                                  <span style="color: #949494;">""</span>    Guinan_Rev…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> Guinan: Intergalactic Woman of Mystery (and Hats) (podcast) <span style="color: #949494;">""</span>    Guinan:_In…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> Gloria                                                      <span style="color: #949494;">""</span>    Gloria     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> Whoopi Goldberg                                             <span style="color: #949494;">""</span>    Whoopi_Gol…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> Oblivion                                                    <span style="color: #949494;">""</span>    Oblivion   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> Isis J. Jones                                               <span style="color: #949494;">""</span>    Isis_J._Jo…</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="caveats">Caveats<a class="anchor" aria-label="anchor" href="#caveats"></a>
 </h2>
-<p>Memory Alpha contains almost 50,000 pages at the time of this
-<code>rtrek</code> version. It is possible that some articles may have
-idiosyncratic structure that could make them inaccessible by these
-<code>rtrek</code> functions.</p>
-<p>Since this package version is also the first to offer this brand new
-functionality - and as mentioned, Memory Alpha does not offer an API,
-leading to a less reliable web-scraping approach, it is unknown what the
-likelihood is at this time of breaking changes occurring during updates
-to Memory Alpha by its maintainers.</p>
+<p>Some articles have idiosyncratic structures. Content or metadata may
+be incomplete if a page does not follow the expected structure.</p>
 <p><em>Jolan Tru</em>.</p>
 </div>
   </div>
@@ -456,7 +428,7 @@ to Memory Alpha by its maintainers.</p>
 
 <div class="pkgdown">
   <p></p>
-<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.2.</p>
+<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
       </footer>

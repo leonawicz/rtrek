@@ -10,9 +10,9 @@ st_logo(url, file, keep = FALSE)
 \item{url}{character, the url of the image, must be one from the dataset
 \code{\link[=stLogos]{stLogos()}}. See example.}
 
-\item{file}{character, output file name. Optional. See details.}
+\item{file}{character, output file name when \code{keep = TRUE}. Optional.}
 
-\item{keep}{logical, if \code{FALSE} (default) then \code{file} is only temporary.}
+\item{keep}{logical, retain the downloaded file. Defaults to \code{FALSE}.}
 }
 \value{
 a ggplot object
@@ -21,9 +21,10 @@ a ggplot object
 Download an image of a Star Trek logo and return a ggplot object.
 }
 \details{
-By default the downloaded file is not retained (\code{keep = FALSE}). The filename
-is derived from \code{url} if \code{file} is not provided. These files are all .gif.
-Whether or not the output file is kept, a ggplot object of the image is returned.
+By default the downloaded file is not retained (\code{keep = FALSE}). If
+\code{keep = TRUE} and \code{file} is not provided, the PNG filename is derived
+from \code{url}. Whether or not the output file is kept, a ggplot object
+of the image is returned.
 For more information on attribution, see \code{\link[=stLogos]{stLogos()}}.
 }
 \examples{

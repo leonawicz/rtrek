@@ -14,7 +14,7 @@ a data frame
 }
 \description{
 Access Star Trek content from
-\href{https://memory-beta.fandom.com/wiki/Main_Page}{Memory Alpha}.
+\href{https://memory-beta.fandom.com/wiki/Main_Page}{Memory Beta}.
 }
 \details{
 The content returned is always a data frame. The structure changes slightly
@@ -85,7 +85,7 @@ articles.
 \examples{
 memory_beta("portals") # show available portals
 endpoint <- "characters/Characters by races and cultures/Klingonoids/Klingons"
-\donttest{
+\dontrun{
 x <- memory_beta(endpoint)
 x <- x[grep("Worf", x$Klingons), ]
 x

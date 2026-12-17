@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">rtrek</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.5.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.6.0</span>
       </span>
     </div>
 
@@ -149,37 +149,7 @@ call.</p>
 
     <div id="ref-examples">
     <h2>Examples</h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">mb_timeline</span><span class="op">(</span><span class="fl">2360</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2360 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $events</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 21 × 2</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    period details                                                               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                                                 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 2360   Events                                                                </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 2360   Quark opens a bar on Terok Nor.                                       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 2360   Politics                                                              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 2360   Conflicts                                                             </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 2360   Kalisi Reyar designs and completes a grid system that watches out for…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 2360   Federation politics                                                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 2360   Pahkwa-thanh is admitted into the Federation. [citation needed]       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 2360   Cardassian politics                                                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 2360   Miras Vara has taken the leadership of the Oralian Way as Astraea; in…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 2360   Natima Lang and Gaten Russol join the cardassian dissident movement   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 11 more rows</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $stories</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 7 × 11</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   title   title_url colleciton collection_url section context series date  media</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> The Bu… The_Buri… <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>             <span style="color: #949494;">"</span>Chapt… <span style="color: #BB0000;">NA</span>      The N… 3 to… novel</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Fearfu… Fearful_… <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>             <span style="color: #949494;">"</span>Chapt… Side 2: Deep … 2360  novel</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> The Bu… The_Buri… <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>             <span style="color: #949494;">"</span>Chapt… <span style="color: #BB0000;">NA</span>      The N… 2 Ma… novel</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Cataly… Catalyst… <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>              <span style="color: #BB0000;">NA</span>     <span style="color: #BB0000;">NA</span>      The L… 2360  novel</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> Lefler… Lefler%2… No Limits  No_Limits      <span style="color: #949494;">"</span>Twelf… <span style="color: #BB0000;">NA</span>      New F… 2360… shor…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> A Stit… A_Stitch… <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>             <span style="color: #949494;">"</span>Chapt… Part 2: Deep … 2360  novel</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> Dawn o… Dawn_of_… Terok Nor  Star_Trek:_Te… <span style="color: #949494;">"</span>Prolo… <span style="color: #BB0000;">NA</span>      Deep … 2360  novel</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: notes &lt;chr&gt;, image_url &lt;chr&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="fu">mb_timeline</span><span class="op">(</span><span class="fl">2360</span><span class="op">)</span> <span class="co"># \dontrun{}</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="fu">mb_timeline</span><span class="op">(</span><span class="st">"2360s"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">mb_timeline</span><span class="op">(</span><span class="st">"past"</span><span class="op">)</span></span></span>
@@ -202,7 +172,7 @@ call.</p>
 </div>
 
 <div class="pkgdown">
-  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.2.</p>
+  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
       </footer></div>

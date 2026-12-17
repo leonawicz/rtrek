@@ -1,6 +1,6 @@
 .ma_portals <- dplyr::tibble(
   id = c("alternate", "people", "science", "series", "society", "technology"),
-  url = paste0("Portal:", c("Alternate_Reality", "People", "Science",
+  url = paste0("Portal:", c("Narada_incursion_reality", "People", "Science",
                             "TV_and_films", "Society_and_Culture", "Technology"))
 )
 
@@ -24,7 +24,7 @@ ma_select <- function(d, ep, .id){
   url <- dplyr::filter(d, .data[[.id]] == ep[1])$url
   if(!length(url)) stop(paste0("Invalid endpoint: ", ep[1], "."), call. = FALSE)
   if(grepl("^Category:", url)){
-    d <- ma_category_pages(ep[1], url, c(".category-page__members", ".category-page__pagination"))
+    d <- ma_category_pages(ep[1], url)
   } else {
     if(length(ep) > 1) stop(paste0("Invalid endpoint: ", ep[1],
                                    " is an article but `endpoint` does not terminate here."), call. = FALSE)
@@ -38,25 +38,8 @@ ma_select <- function(d, ep, .id){
 ma_select <- memoise::memoise(ma_select)
 
 # Recursively collate all subcategories or articles for a given category's page(s)
-ma_category_pages <- function(id, url, nodes, d0 = NULL){
-  x <- xml2::read_html(ma_base_add(url))
-  x1 <- rvest::html_nodes(x, nodes[1]) |> rvest::html_nodes("ul a")
-  x1 <- x1[grepl("class=\"category-page__member-link\"", x1)]
-  txt <- ma_text(x1) |> ma_strip_prefix()
-  url <- ma_href(x1)
-  d <- dplyr::tibble(txt, url) |> stats::setNames(c(id, "url"))
-  if(!is.null(d0)) d <- dplyr::bind_rows(d0, d)
-
-  x <- rvest::html_nodes(x, nodes[2]) |> rvest::html_nodes("a")
-  if(!length(x)) return(d)
-  txt <- ma_text(x)
-  url <- ma_href(x)
-  idx <- grep("^Next$", txt)
-  if(!length(idx)){
-    d
-  } else {
-    Recall(id, url[idx[1]], nodes, d)
-  }
+ma_category_pages <- function(id, url){
+  .mw_category_members("alpha", id, url, ma_strip_prefix)
 }
 
 ma_category_pages <- memoise::memoise(ma_category_pages)
@@ -77,13 +60,6 @@ ma_portal_series_cleanup <- function(d){
   dplyr::mutate(d, id = gsub("^Star Trek( [IV]+|)(:|)( The | )(.*)", "\\4", .data[["id"]]))
 }
 
-ma_article_categories <- function(x){
-  x <- rvest::html_node(x, "#articleCategories") |> rvest::html_nodes("li span a")
-  x <- x[!grepl(".*Category:Memory_Alpha_pages_with.*", x)]
-  url <- ma_href(x)
-  x <- ma_text(x)
-  dplyr::tibble(categories = x, url = url)
-}
 
 ma_article_aside <- function(x){
   x <- rvest::html_children(x)
@@ -113,12 +89,5 @@ ma_article_aside <- function(x){
 }
 
 .ma_aside_image <- function(x){
-  idx <- which(rvest::html_name(x) == "figure")[1]
-  if(is.na(idx)) idx <- which(rvest::html_name(x) == "section")[1]
-  if(!length(idx) || is.na(idx)) return(as.character(NA))
-  x <- rvest::html_nodes(x[idx], ".image-thumbnail") |> mb_href()
-  x <- strsplit(x, "/")[[1]]
-  idx <- grep("\\.(jpg|png)$", x, ignore.case = TRUE)
-  if(!length(idx)) return(as.character(NA))
-  paste0("File:", x[idx])
+  .mw_aside_image(x)
 }

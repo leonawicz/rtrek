@@ -58,7 +58,7 @@ Next, focus on the top eight characters.
 ```{r ep3}
 totals <- group_by(x, character) %>% 
   summarize(lines = sum(lines), words = sum(words)) %>% 
-  arrange(desc(words)) %>% top_n(8)
+  slice_max(words, n = 8, with_ties = FALSE)
 
 totals
 ```
@@ -68,9 +68,19 @@ By the way, look at the total estimated lines and words spoken by each character
 ```{r ep4}
 id <- totals$character
 chr <- factor(totals$character, levels = id)
-uniform_colors <- c("#5B1414", "#AD722C", "#1A6384")
-ulev <- c("Command", "Operations", "Science")
-uniform <- factor(ulev[c(1, 2, 1, 2, 3, 3, 2, 3)], levels = ulev)
+uniform_colors <- c(Command = "#5B1414", Operations = "#AD722C",
+                    Science = "#1A6384", Unassigned = "#555555")
+uniform_by_character <- c(
+  Picard = "Command", Riker = "Command", Data = "Operations",
+  Worf = "Operations", Geordi = "Operations", "La Forge" = "Operations",
+  "Geordi La Forge" = "Operations", Crusher = "Science",
+  "Beverly Crusher" = "Science", "Dr. Crusher" = "Science",
+  Beverly = "Science", Troi = "Science", Wesley = "Science"
+)
+ulev <- names(uniform_colors)
+uniform <- unname(uniform_by_character[as.character(totals$character)])
+uniform[is.na(uniform)] <- "Unassigned"
+uniform <- factor(uniform, levels = ulev)
 totals <- mutate(totals, character = chr, uniform = uniform)
 
 ggplot(totals, aes(character, words, fill = uniform)) + 
@@ -106,7 +116,7 @@ ggplot(biggest, aes(season, words)) +
   scale_fill_manual(values = uniform_colors) +
   geom_text_repel(aes(label = paste0(title, " (", character, ")")), 
                   size = 2.3, hjust = -0.1, direction = "y", min.segment.length = 0.65) + 
-  scale_x_continuous(breaks = 1:7, labels = 1:7, expand = expand_scale(0, c(0.1, 0.8))) +
+  scale_x_continuous(breaks = 1:7, labels = 1:7, expand = expansion(add = c(0.1, 0.8))) +
   theme_minimal(18) + theme(panel.grid.minor = element_blank())
 
 ```
@@ -141,17 +151,17 @@ ggplot(avg, aes(character, words, fill = series)) +
   geom_text(aes(label = paste0(series, ": ", round(words))), 
             size = 10, color = "white", vjust = 1.5, 
             position = position_dodge(width = 0.9)) + 
-  labs(y = "Average words per episode") +
+  labs(y = "Average words per episode with recorded dialogue") +
   scale_x_discrete(expand = c(0, 0)) + 
   scale_y_continuous(expand = c(0, 0)) +
   theme_minimal(18)
 ```
 
-This is a simple exploration of the data, but the results are interesting. Starfleet promotions in rank aside, Worf did not even quite receive a 10% pay bump in terms of average spoken words per episode. On the other hand, O'Brien had an increase of 211%, or more than triple the average number of spoken words per episode when moving from the Enterprise to Deep Space Nine. All things considered, take the transfer. But on spoken words alone, O'Brien was clearly favored. The squeaky wheel gets the grease.
+This is a simple exploration of the data, but the results are interesting. Starfleet promotions in rank aside, Worf did not even quite receive a 10% pay bump in terms of average spoken words per episode with recorded dialogue. On the other hand, O'Brien had an increase of 211%, or more than triple the average number of spoken words per episode with recorded dialogue when moving from the Enterprise to Deep Space Nine. All things considered, take the transfer. But on spoken words alone, O'Brien was clearly favored. The squeaky wheel gets the grease.
 
 ### Considerations
 
-This calculation accounts for the number of episodes each character has speaking lines in. For example, TNG episodes missing O'Brien after DS9 began and DS9 episodes missing Worf before he joined the show are not counted against them.
+This average includes only episodes with recorded dialogue for the character. For example, TNG episodes missing O'Brien after DS9 began and DS9 episodes missing Worf before he joined the show are not counted against them.
 
 It does not account for episodes where a character may appear in an episode, but without any speaking lines, which should drop their averages. However, this is rare and, if anything, I would expect it to exacerbate the difference seen here rather than diminish it. I'm just guessing there may have been some early TNG episodes where O'Brien was shown but never spoke.
 

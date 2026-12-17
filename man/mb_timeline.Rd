@@ -55,7 +55,7 @@ nothing is happening other than returning the cached result from the initial
 call.
 }
 \examples{
-\donttest{mb_timeline(2360)}
+\dontrun{mb_timeline(2360)}
 \dontrun{
 mb_timeline("2360s")
 mb_timeline("past")
